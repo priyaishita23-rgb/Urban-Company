@@ -1,0 +1,16 @@
+# Secrets: never commit
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Collected data (contains usernames) and interview notes: never commit
+data/raw/
+data/interim/
+research/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
