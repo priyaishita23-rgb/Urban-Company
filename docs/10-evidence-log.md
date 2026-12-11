@@ -1,0 +1,61 @@
+# AI Evidence Log (working draft)
+
+> A running record that gets copied into the final Google Doc (anyone with the link can view).
+> Sections: (1) sources and volume, (2) golden set vs AI, (3) places where we rejected or corrected AI output.
+
+---
+
+## 1. Sources and volume
+
+| Source | How collected | Window | Items | Notes |
+|---|---|---|---|---|
+| Google Play reviews (India, English) | Public review listings via `google-play-scraper`; script `discovery-engine/collect/playstore.py` | Feb–Dec 2026 | **3,000** (600 per star, 1★–5★) | **Stratified sample.** The real rating mix is very different (see below), so analysis reweights by star. 1,327 reviews have 15+ words. |
+| Apple App Store reviews (India) | Apple's public customer-reviews RSS feed; `collect/appstore.py` | 22 Oct – 6 Dec 2026 | **500** (feed maximum) | Natural mix: 199 × 1★, 226 × 5★. 252 reviews have 15+ words. |
+| UC shareholder letters + earnings calls | Official public PDFs (NSE archives, UC investor-relations storage); `collect/investor_docs.py` | Nov 2025 – Oct 2026 | **6 documents, 147 pages** | Q2 FY26 letter, Q3 FY26 letter, Q4 FY26 call transcript, Q1 FY27 media release, Q2 FY27 letter + call transcript |
+| Reddit | **Not collected yet (10 Dec).** reddit.com blocks unauthenticated scripts (HTTP 403) and AI web search, the in-app browser can't open it, and the public research archive (Arctic Shift) timed out on every search. Permitted route: the official Reddit API with Ishita's own app. **Decision (10 Dec): skip Reddit** given the deadline. | | 0 | Limitation recorded honestly. We do **not** scrape around a site's block. Quiet-leaver evidence comes instead from the screener survey (Q6–Q7), interview section E, and YouTube comments. |
+| YouTube comments | Pending: API key created, waiting for it to be added to `.env` | | | |
+| Complaint sites (Trustpilot, consumer forums) | Planned: small manual sample | | | |
+| Screener-form survey answers | Google Form (docs/04), read in the browser; names/emails not copied | 8–10 Dec 2026 | **28 responses → 20 usable** (6 no recent booking, 1 likely test, 1 duplicate read) | Covers the "quiet leavers" bias. Next time a need came up: UC again 7 · **no need yet 6** · other app 4 · **same pro directly 2** · put off 1 · neighbours/WhatsApp 1 · local provider 1 · DIY 1. Total bookings: 1 → 7, 2–3 → 11, 4–10 → 2. |
+
+**Privacy:** no usernames, profile pictures or author names are stored. Item ids are one-way hashes. Raw data stays in `data/raw/`, which is git-ignored, because the repo is public.
+
+### Bias check 1: the real Play Store rating mix vs our sample
+Play Store histogram for the UC app (2,159,574 ratings, average 4.76):
+
+| Stars | Real count | Real share | Our sample share |
+|---|---|---|---|
+| 1★ | 60,841 | 2.8% | 20% |
+| 2★ | 8,735 | 0.4% | 20% |
+| 3★ | 24,243 | 1.1% | 20% |
+| 4★ | 201,783 | 9.3% | 20% |
+| 5★ | 1,863,967 | 86.3% | 20% |
+
+**Why it matters:** if we counted themes from 1★ reviews at face value, complaints would look about 7× more common than they really are. So every theme count is reported twice, once **as sampled** and once **reweighted to the real star mix**. We sampled equally per star on purpose, so the rare 2★/3★ "it was fine, but…" reviews (where quiet-leaver reasons tend to show up) get enough examples.
+
+### Context from UC's own disclosures
+- **Repeat users' share of NTV** (India consumer services, excluding InstaHelp): 72.1% (FY22) → 76.5% → 79.9% → 82.0% → **84.2% (9M FY26)**. Source: Q3 FY26 shareholders letter, p.18. This is the origin of the brief's "84%".
+- The same answer says UC tracks **disintermediation** (customers and professionals going off-platform) through "partner activity and retention cohorts, customer repeat behavior…" (Q3 FY26 letter, p.18). This supports exploring "I just call the same professional directly" as a reason people don't rebook.
+- "**The next lever is repeat behaviour**" (Q2 FY27 letter, p.9), and "consumer habits such as booking frequency and time to return evolve gradually."
+- UC is moving India fulfilment from scheduled slots to "Instant" services in 30–60 minutes (Q2 FY27 letter, p.9).
+
+---
+
+## 2. Golden set (about 20 items, hand-labelled by Ishita before seeing the AI's labels)
+
+Sheet: [11-golden-set.md](11-golden-set.md) (20 items, shuffled, covering every star rating and the main themes). Ishita labels these first; the AI labels them separately; then we compare.
+
+**Known source limitation found in the open pass:** app-store reviews are written at the moment of service, so they rarely describe what customers did the *next* time they needed a service. Reviews explain loud leavers well, but quiet leavers poorly. That's why Reddit, the screener survey and interviews carry more weight for the "nothing went wrong" question. See [05-theme-codebook.md](05-theme-codebook.md).
+
+| # | Item id | Ishita's label | AI label | Match? | Note |
+|---|---|---|---|---|---|
+
+**Agreement:** _ / 20
+
+---
+
+## 3. Places where we rejected or corrected AI output
+
+_Filled in as it happens._
+
+| # | What the AI said | What we changed | Why |
+|---|---|---|---|
