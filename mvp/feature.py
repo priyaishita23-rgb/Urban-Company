@@ -102,3 +102,22 @@ def note_text(n: dict) -> str:
     block("History", n.get("past_history_from_record"))
     block("Please check", n.get("questions_to_ask"))
     return "\n".join(lines).strip()
+
+
+WHATSAPP_MAX_CHARS = 1500  # keeps the share link a safe length
+
+
+def whatsapp_url(n: dict) -> str:
+    """A wa.me link that opens WhatsApp with the note pre-filled.
+
+    The customer picks the chat and presses send. Nothing is sent by the helper. The text is
+    redacted again, so no phone number or address can end up in the link."""
+    from urllib.parse import quote
+
+    import guardrails
+
+    text = guardrails.redact(note_text(n))
+    if len(text) > WHATSAPP_MAX_CHARS:
+        text = text[:WHATSAPP_MAX_CHARS - 1].rstrip() + "…"
+    text += "\n\n(Made with Home Fix Helper, a student prototype)"
+    return "https://wa.me/?text=" + quote(text)

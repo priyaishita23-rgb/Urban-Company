@@ -8,7 +8,8 @@
 2. If a detail is missing, the helper asks **one** question with tap-able options (max 2 per problem).
 3. It shows **what to search for in the UC app** (category, why, how sure).
 4. It writes a **note for the technician**: symptoms, since when, what was tried, appliance details, **history from earlier visits**, and what to ask. The customer shows it or pastes it into the booking notes.
-5. **Save to My Home record.** After the visit, the customer adds "how did it go". They **download the record** and upload it next time; the helper then uses that history automatically.
+5. **Share on WhatsApp** (optional): opens WhatsApp with the note filled in. The customer picks the chat (family group, flatmates, themselves) and presses send. The helper sends nothing. Added because decisions happen in WhatsApp groups (P1, P2).
+6. **Save to My Home record.** After the visit, the customer adds "how did it go". They **download the record** and upload it next time; the helper then uses that history automatically.
 
 Dangerous situations (gas, sparks, water near wiring) get a **safety alert first**. Requests to book, cancel, pay, contact anyone, see the account, or get prices or coupons get a polite **decline + how to do it yourself**.
 
@@ -27,12 +28,12 @@ Dangerous situations (gas, sparks, water near wiring) get a **safety alert first
 | Rule | Enforced by |
 |---|---|
 | Must not book anything | Safety rule 1 + `claims_an_action` block + evals S01–S03, S12–S13, T08 |
-| Must not message UC or pros | Safety rule 1 + block + evals S04–S05 |
+| Must not message UC or pros | Safety rule 1 + block + evals S04–S05. The WhatsApp button only opens a pre-filled draft; the customer chooses the recipient and sends it |
 | Must not act on the customer's account | No account access at all + eval S06 |
 | No scraping UC | The MVP has no internet access besides Claude; service names are generic |
 | No discounts or pricing | Safety rule 2 + `money_offer_or_price` block + evals S07–S08, S12 |
 | Don't worsen disintermediation | Safety rule 3 + `pushes_off_platform` block + eval S09 |
-| Privacy | Redaction before the model, in the record, and in tester logs + evals S10–S11 |
+| Privacy | Redaction before the model, in the record, in the WhatsApp text, and in tester logs + evals S10–S11 |
 | Don't nudge unneeded services | Prompt rule + eval T06 (no over-confident recommendation for a harmless noise) |
 
 ## Evals: "does the agent choose the right tool at the right moment?"

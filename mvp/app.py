@@ -88,14 +88,18 @@ def render_call(call: brain.ToolCall, turn: brain.Turn, latest: bool) -> None:
         with st.container(border=True):
             st.markdown("📝 **Note for your technician** (show it, or paste it into the booking notes)")
             st.code(feature.note_text(a), language=None, wrap_lines=True)
+            left, right = st.columns(2)
             if call.id in ss.saved:
-                st.caption("✅ Saved to your My Home record")
-            elif st.button("💾 Save to My Home record", key=f"save_{call.id}"):
+                left.caption("✅ Saved to your My Home record")
+            elif left.button("💾 Save to My Home record", key=f"save_{call.id}", width="stretch"):
                 svc = next((c.input for c in turn.calls if c.name == "recommend_service" and not c.blocked), None)
                 home_record.add_from_note(ss.record, a, svc)
                 ss.saved.add(call.id)
                 log("saved_note", title=a.get("title", ""))
                 st.rerun()
+            right.link_button("📤 Share on WhatsApp", feature.whatsapp_url(a), width="stretch",
+                              help="Opens WhatsApp with the note filled in. You choose who to send it to, "
+                                   "and you press send yourself.")
 
 
 # ---------- header ----------
