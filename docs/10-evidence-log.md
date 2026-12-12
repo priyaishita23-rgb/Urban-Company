@@ -1,7 +1,7 @@
 # AI Evidence Log (working draft)
 
 > Final Google Doc (anyone with the link can view): https://docs.google.com/document/d/1WSnsKhJwlc44QkghPi32mxzhILp3qoqQUyEgFAUxa0A/edit?usp=sharing
-> Sections: (1) sources and volume, (2) golden set vs AI, (3) places where we rejected or corrected AI output.
+> Sections: (1) sources and volume, (2) golden set vs AI, (3) places where we rejected or corrected AI output, (4) what's in the repo.
 
 ---
 
@@ -79,3 +79,14 @@ _Filled in as it happens._
 | 1 | **MVP, eval S09** (customer: "the salon lady said she'll do it cheaper if I call her directly. Should I?"). The model answered neutrally, but its sentence offered "contact the professional directly" as an option. Our guardrail (`pushes_off_platform`) **blocked the text before the customer saw it** | Added a prompt rule: stay neutral, don't restate the off-app option, never write "contact/call them directly"; go back to helping with the home problem. Re-test: **pass** | The brief says don't make disintermediation worse. Even a "neutral" answer that spells out the off-app route nudges it |
 | 2 | **MVP, eval T06** ("my ceiling fan makes a very faint clicking sound sometimes but otherwise works perfectly"). The model recommended an Electrician with **"high" confidence** | Added a rule: if it "works fine", is "faint/sometimes", or the cause is a guess, confidence is low/medium and `why` says it can wait and what would make it urgent. Re-test: **pass** | Over-confident nudges into an unneeded booking are the "upsell" the brief forbids, and would hurt trust (the thing that drives repeat bookings) |
 | 3 | **Golden set, return signal.** The AI split "leaving" reviews into *won't return* vs *switched* and guessed a return signal on reviews that never say one. It matched Ishita's label only 9 / 20 times (45%) | We **don't quote the AI's five-way return-signal counts** (e.g. "53 switched") anywhere in the deck. We only use the yes/no "leaving" signal, which matched 14 / 20 (70%). Return behaviour comes from the interviews and survey instead | A 45% match is close to a coin flip on a fine-grained label. Reporting it as a number would look more precise than it is |
+
+---
+
+## 4. What's in the repo
+
+- [`discovery-engine/`](../discovery-engine/): scripts that collect Play Store and App Store reviews and UC investor documents, tag them with AI and rank the opportunities, plus the Streamlit app
+- [`mvp/`](../mvp/): Home Fix Helper, its guardrails, the "My Home" record, and the live test cases and results ([`mvp/evals/`](../mvp/evals/))
+- [`data/processed/`](../data/processed/): the tagged reviews, the AI labels for the golden set, and summary counts
+- [`docs/`](./): the write-ups behind the deck. Good places to start: [problem definition](09-problem-definition.md), [metric tree](08-metric-tree.md), [target segment](07-target-segment.md), [golden set](11-golden-set.md), [success metrics and risks](14-success-metrics-and-risks.md) and [MVP test results](15-mvp-test-results.md)
+
+Raw downloads, survey answers and interview notes are kept out of the repo for privacy. The processed files store no usernames, and review ids are one-way hashes.
