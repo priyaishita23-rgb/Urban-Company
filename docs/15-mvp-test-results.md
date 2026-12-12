@@ -1,6 +1,8 @@
-# MVP test results (Sat 12 Dec 2026)
+# MVP test results (Wed 9 Dec 2026)
 
-**What was tested:** the live Home Fix Helper (Streamlit, Gemma 4 on Google's free tier) with 3 testers. Each tester opened the link in tester mode (`?tester=T1/T2/T3`).
+**What was tested:** the live Home Fix Helper (Streamlit) with 3 testers. Each tester opened the link in tester mode (`?tester=T1/T2/T3`).
+
+> **Update, Sun 13 Dec:** these tests ran on the earlier, slower AI setup (about a minute per answer). The MVP now runs on Groq (Qwen 3.8 27B) and answers in a few seconds, with Gemma kept as the backup. See the "Model" sections in [12-mvp-shell.md](12-mvp-shell.md).
 
 ## Honest summary
 - **3 sessions were run, but only 1 (T3) was recorded.** The T1 and T2 logs came back empty, most likely because those testers used their own device or the page was reloaded before the log was copied. We have no reliable notes for them, so they are **left out** rather than reconstructed from memory.
@@ -26,7 +28,7 @@
 | Logs only live in the tester's browser tab, so 2 of 3 were lost | Save each tester log on the server, or add a **"Download my test log"** button and copy it before the tab closes |
 | WhatsApp taps aren't logged | Log the tap (the link can go through a small redirect that records it) |
 | An example prompt was used | Ask testers to describe **a real problem from the last 3 months**, and hide the examples in tester mode |
-| ~1 minute per answer on the free AI | Keep the "can take up to a minute" message. With paid API access this drops to a few seconds |
+| ~1 minute per answer on the free AI | **Done (Sun 13 Dec):** switched to Groq's free plan, so answers take a few seconds. Gemma stays as the backup, and the page still warns that a busy moment can take up to a minute |
 | No 👍/👎 given | Ask for one at the end of each test ("was this note useful?") |
 
 ## Next iteration (from this test)

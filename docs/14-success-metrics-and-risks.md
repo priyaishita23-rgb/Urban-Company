@@ -80,7 +80,7 @@ The agent has five tools. "Right tool, right moment" means:
   3. **Customer outcome:** "did you actually need it?" in the record's outcome field and the follow-up survey.
   4. **Neutral audit:** a reviewer answers "would a fair handyman say a professional is needed?" on the weekly sample. This is guardrail G1.
 
-### 6. What we can measure in Saturday's 3 tests
+### 6. What we can measure in the 3 user tests (Wed 9 Dec)
 Small sample, so we look for signals, not statistics. For each tester:
 - Did they get a useful recommendation within 2 questions? (L1, L2)
 - Would they show or paste the note? (L3)

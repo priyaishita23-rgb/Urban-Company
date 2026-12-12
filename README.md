@@ -16,7 +16,7 @@ Next Leap Final Graduation Project
 - [Discovery engine](https://urban-company-discovery-engine-fixer.streamlit.app/): AI-tagged app reviews, ranked opportunities and an Ask box with cited reviews
 - [MVP: Home Fix Helper](https://urban-company-mpeet6vehpnuna3gxtfrvd.streamlit.app): describe a home problem, get the right UC service and a note for the technician
 
-Both run on free Streamlit hosting. If an app has gone to sleep, click the wake-up button and give it about a minute. MVP answers can take up to a minute.
+Both run on free Streamlit hosting. If an app has gone to sleep, click the wake-up button and give it about a minute. MVP answers usually take a few seconds; if the free AI is busy, an answer can take up to a minute.
 
 ## AI Evidence Log
 
