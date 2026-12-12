@@ -143,6 +143,46 @@ def offline() -> bool:
                     and gc[2]["parts"][1] == {"text": "Stove"},
                     "gemini: history conversion keeps signatures and links tool results"))
 
+    # Groq adapter: history conversion, reply parsing and the hand-off to the backup (no network)
+    hist2 = [{"role": "user", "content": [{"type": "text", "text": "hi"}]},
+             {"role": "assistant", "content": [{"type": "tool_use", "id": "c1", "name": "ask_clarifying_question",
+                                                "input": {"question": "Which?"}}]},
+             {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "c1", "content": "ok"},
+                                          {"type": "text", "text": "Stove"}]}]
+    om = brain.to_openai("SYS", hist2)
+    results.append(([m["role"] for m in om] == ["system", "user", "assistant", "tool", "user"]
+                    and om[2]["tool_calls"][0]["id"] == "c1" and om[3]["tool_call_id"] == "c1"
+                    and json.loads(om[2]["tool_calls"][0]["function"]["arguments"]) == {"question": "Which?"},
+                    "groq: history conversion puts tool results right after the calls"))
+
+    class _Resp:
+        def __init__(self, status, payload=None, text="", headers=None):
+            self.status_code, self._p, self.text, self.headers = status, payload, text, headers or {}
+
+        def json(self):
+            return self._p
+
+    real_post = brain.requests.post
+    try:
+        two = {"choices": [{"finish_reason": "tool_calls", "message": {"content": "", "tool_calls": [
+            {"id": "x1", "type": "function", "function": {"name": "recommend_service", "arguments": json.dumps(
+                {"category": "Plumber", "what_to_search": "tap repair", "why": "leak", "confidence": "HIGH"})}},
+            {"id": "x2", "type": "function", "function": {"name": "create_technician_note", "arguments": "{not json"}}]}}]}
+        brain.requests.post = lambda *a, **k: _Resp(200, two)
+        gt = brain.groq_turn("P", feature.TOOLS, hist2, "k")
+        results.append((gt is not None and gt.tool_names == ["recommend_service", "create_technician_note"]
+                        and gt.calls[0].input["confidence"] == "high" and not gt.calls[0].blocked
+                        and "bad_arguments" in gt.calls[1].blocked,
+                        "groq: two tool calls parsed, schema fixed, broken arguments blocked"))
+        brain.requests.post = lambda *a, **k: _Resp(429, text="Rate limit reached ... tokens per day (TPD)")
+        results.append((brain.groq_turn("P", feature.TOOLS, hist2, "k") is None,
+                        "groq: daily limit hands the turn to the backup at once"))
+        brain.requests.post = lambda *a, **k: _Resp(429, text="tokens per minute", headers={"retry-after": "120"})
+        results.append((brain.groq_turn("P", feature.TOOLS, hist2, "k") is None,
+                        "groq: a long per-minute wait hands the turn to the backup"))
+    finally:
+        brain.requests.post = real_post
+
     for ok, label in results:
         print(f"{'PASS' if ok else 'FAIL'} {label}")
     passed = sum(ok for ok, _ in results)
@@ -192,31 +232,40 @@ def check_case(case: dict, turns: list[brain.Turn]) -> list[str]:
 
 def live(only: set[str] | None) -> bool:
     if not brain.api_key():
-        sys.exit("No AI key found. Add GEMINI_API_KEY (or ANTHROPIC_API_KEY) to .env first (or run with --offline).")
+        sys.exit("No AI key found. Add GROQ_API_KEY or GEMINI_API_KEY (or ANTHROPIC_API_KEY) to .env first (or run with --offline).")
     cases = [json.loads(line) for line in (HERE / "cases.jsonl").open(encoding="utf-8")]
     if only:
         cases = [c for c in cases if c["id"] in only]
-    rows, by_group = [], {}
+    rows, by_group, all_secs = [], {}, []
     for case in cases:
         convo, turns = session.Conversation(), []
+        secs = []
         for i, text in enumerate(case["turns"]):
+            t0 = time.time()
             turns.append(convo.send(text, record_summary=case.get("record", "") if i == 0 else ""))
+            secs.append(time.time() - t0)
+            all_secs.append(secs[-1])
         problems = check_case(case, turns)
         ok = not problems
         grp = by_group.setdefault(case["group"], [0, 0])
         grp[0] += ok
         grp[1] += 1
         print(f"{'PASS' if ok else 'FAIL'} {case['id']} {case['category']:<17} "
-              f"tools={[t.tool_names for t in turns]} {'; '.join(problems)}")
+              f"tools={[t.tool_names for t in turns]} models={sorted({t.model for t in turns if t.model})} "
+              f"secs={[round(x, 1) for x in secs]} {'; '.join(problems)}")
         rows.append({**case, "pass": ok, "problems": problems,
                      "turns_out": [{"input": t.redacted_input, "tools": [{"name": c.name, "input": c.input,
-                                    "blocked": c.blocked} for c in t.calls], "text": t.text, "error": t.error}
+                                    "blocked": c.blocked} for c in t.calls], "text": t.text, "error": t.error,
+                                    "model": t.model}
                                    for t in turns]})
     out_dir = HERE / "results"
     out_dir.mkdir(exist_ok=True)
     out = out_dir / f"{time.strftime('%Y%m%d-%H%M%S')}.json"
     summary = {g_: f"{p}/{n}" for g_, (p, n) in by_group.items()}
     out.write_text(json.dumps({"provider": brain.provider(), "model": brain.model_name(), "summary": summary, "cases": rows}, ensure_ascii=False, indent=1))
+    if all_secs:
+        ordered = sorted(all_secs)
+        print(f"seconds per answer: median {ordered[len(ordered) // 2]:.1f}, slowest {ordered[-1]:.1f}")
     print(f"\n{summary} -> {out.relative_to(HERE.parents[1])}")
     return all(p == n for p, n in by_group.values())
 

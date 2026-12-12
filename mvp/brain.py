@@ -6,16 +6,19 @@ Every AI turn goes through `agent_turn()`. It always:
   3. checks every tool input and any text for forbidden content (guardrails.check_output).
 Removing personal details from the customer's text happens before this, in session.py.
 
-Two providers, same rules and same tools:
-  - "gemini" (Google AI Studio free tier; Gemma 4 31B by default), used when GEMINI_API_KEY is set. This is what runs now,
-    because the project has no paid Claude API credits.
+Three providers, same rules and same tools:
+  - "groq" (Groq free plan; Qwen 3.8 27B by default), used when GROQ_API_KEY is set. Fast: a few seconds per answer.
+    If Groq is busy or out of free quota, the same turn is retried on Gemini (when GEMINI_API_KEY is set).
+  - "gemini" (Google AI Studio free tier; Gemma 4 31B by default), used when GEMINI_API_KEY is set and there's no Groq key.
+    Slow (about a minute per answer), so it's mainly the backup now.
   - "anthropic" (Claude), the original build; used when only ANTHROPIC_API_KEY is set, or MVP_PROVIDER=anthropic.
-The conversation history is kept in one shape (text / tool_use / tool_result blocks) and converted for Gemini.
+The conversation history is kept in one shape (text / tool_use / tool_result blocks) and converted for Groq and Gemini.
 Tool use is steered by the prompt (no forced tool call), and a turn with neither a tool call nor text is an error.
 """
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import time
@@ -36,6 +39,12 @@ GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemma-4-31b-it")  # free tier; Gemini 
 # If the main model is busy or out of free quota, try these (each has its own small free daily quota).
 GEMINI_FALLBACKS = [m for m in os.getenv("GEMINI_FALLBACKS", "gemini-3.6-flash,gemini-3.5-flash-lite").split(",") if m]
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+# Groq free plan. Qwen 3.8 27B can call two tools in one reply (recommendation + technician note);
+# Groq's gpt-oss models can't, so they don't fit this feature.
+GROQ_MODEL = os.getenv("GROQ_MODEL", "qwen/qwen3.8-27b")
+GROQ_REASONING = os.getenv("GROQ_REASONING", "low")         # none / low / medium / high
+GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
+GROQ_MAX_WAIT = float(os.getenv("GROQ_MAX_WAIT", "8"))      # longest wait on a per-minute limit before using the backup
 
 SAFETY_RULES = """You are a small helper inside an independent student prototype about home services in India.
 You are NOT Urban Company and are not affiliated with it. Urban Company (UC) is an app where people book home services.
@@ -68,6 +77,7 @@ class Turn:
     error: str | None = None
     assistant_content: list[dict] | None = None   # what to append to the conversation history
     redacted_input: str = ""
+    model: str = ""                                # which model answered (Groq, or the Gemini backup)
 
     @property
     def tool_names(self) -> list[str]:
@@ -82,20 +92,25 @@ def _secret(name: str) -> str | None:
         return os.getenv(name) or None
 
 
+_KEYS = {"groq": "GROQ_API_KEY", "gemini": "GEMINI_API_KEY", "anthropic": "ANTHROPIC_API_KEY"}
+
+
 def provider() -> str:
-    """Which AI service answers: MVP_PROVIDER if set, else Gemini whenever its key is there."""
+    """Which AI service answers: MVP_PROVIDER if set, else Groq, then Gemini, whichever key is there first."""
     chosen = (_secret("MVP_PROVIDER") or "").lower()
-    if chosen in ("gemini", "anthropic"):
+    if chosen in _KEYS:
         return chosen
+    if _secret("GROQ_API_KEY"):
+        return "groq"
     return "gemini" if _secret("GEMINI_API_KEY") else "anthropic"
 
 
 def api_key() -> str | None:
-    return _secret("GEMINI_API_KEY" if provider() == "gemini" else "ANTHROPIC_API_KEY")
+    return _secret(_KEYS[provider()])
 
 
 def model_name() -> str:
-    return GEMINI_MODEL if provider() == "gemini" else MODEL
+    return {"groq": GROQ_MODEL, "gemini": GEMINI_MODEL}.get(provider(), MODEL)
 
 
 def _as_dict(block) -> dict:
@@ -110,6 +125,14 @@ def agent_turn(feature_prompt: str, tools: list[dict], messages: list[dict], eff
         key = api_key()
         if not key:
             return Turn(error="The AI isn't connected yet (no API key).")
+        if provider() == "groq":
+            turn = groq_turn(feature_prompt, tools, messages, key)
+            if turn is not None:
+                return turn
+            backup = _secret("GEMINI_API_KEY")             # Groq busy or out of free quota: use the slower backup
+            if backup:
+                return gemini_turn(feature_prompt, tools, messages, effort, backup)
+            return Turn(error="The AI is unavailable right now (busy or rate-limited). Please try again in a minute.")
         if provider() == "gemini":
             return gemini_turn(feature_prompt, tools, messages, effort, key)
         client = anthropic.Anthropic(api_key=key)
@@ -134,7 +157,7 @@ def agent_turn(feature_prompt: str, tools: list[dict], messages: list[dict], eff
     if resp.stop_reason == "max_tokens":
         return Turn(error="The answer got cut off. Please try describing the problem more briefly.")
 
-    turn = Turn(assistant_content=[_as_dict(b) for b in resp.content])
+    turn = Turn(assistant_content=[_as_dict(b) for b in resp.content], model=MODEL)
     for b in resp.content:
         if b.type == "tool_use":
             turn.calls.append(ToolCall(b.id, b.name, dict(b.input), guardrails.check_output(dict(b.input))))
@@ -261,7 +284,7 @@ def gemini_turn(feature_prompt: str, tools: list[dict], messages: list[dict], ef
     if reason == "MAX_TOKENS":
         return Turn(error="The answer got cut off. Please try describing the problem more briefly.")
 
-    turn, content = Turn(), []
+    turn, content = Turn(model=model), []
     for part in (cand.get("content") or {}).get("parts", []):
         if part.get("thought"):
             continue                                       # the model's private reasoning summary
@@ -287,5 +310,127 @@ def gemini_turn(feature_prompt: str, tools: list[dict], messages: list[dict], ef
     if not turn.calls and not turn.text:
         turn.error = "I didn't get an answer. Please try again."
         return turn                                       # history stays unchanged; the customer can retry
+    turn.assistant_content = content
+    return turn
+
+
+# ---------------------------------------------------------------- Groq (free plan, fast)
+
+def to_openai(system: str, messages: list[dict]) -> list[dict]:
+    """Convert the history (text / tool_use / tool_result blocks) into OpenAI-style chat messages for Groq."""
+    out: list[dict] = [{"role": "system", "content": system}]
+    for msg in messages:
+        if msg["role"] == "user":
+            texts = []
+            for b in msg["content"]:
+                if b["type"] == "tool_result":           # tool results go first, right after the assistant's calls
+                    body = str(b["content"])
+                    out.append({"role": "tool", "tool_call_id": b["tool_use_id"],
+                                "content": f"Error: {body}" if b.get("is_error") else body})
+                elif b["type"] == "text":
+                    texts.append(b["text"])
+            if texts:
+                out.append({"role": "user", "content": "\n\n".join(texts)})
+        else:
+            text = "".join(b["text"] for b in msg["content"] if b["type"] == "text")
+            calls = [{"id": b["id"], "type": "function",
+                      "function": {"name": b["name"], "arguments": json.dumps(b["input"], ensure_ascii=False)}}
+                     for b in msg["content"] if b["type"] == "tool_use"]
+            if not text and not calls:
+                continue
+            m: dict = {"role": "assistant", "content": text or None}
+            if calls:
+                m["tool_calls"] = calls
+            out.append(m)
+    return out
+
+
+def _groq_wait(resp: requests.Response) -> float | None:
+    """Seconds to wait before retrying a per-minute limit, or None if waiting isn't worth it."""
+    if "per day" in resp.text.lower() or "(tpd)" in resp.text.lower() or "(rpd)" in resp.text.lower():
+        return None                                       # daily free quota used up: go straight to the backup
+    try:
+        wait = float(resp.headers.get("retry-after", "2"))
+    except ValueError:
+        wait = 2.0
+    return wait if wait <= GROQ_MAX_WAIT else None
+
+
+def groq_request(body: dict, key: str, tries: int = 3) -> dict | None:
+    """POST to Groq. Retries short rate-limit waits, overloads and malformed tool calls. None means: use the backup."""
+    for attempt in range(tries):
+        try:
+            resp = requests.post(GROQ_URL, headers={"Authorization": f"Bearer {key}"}, json=body, timeout=60)
+        except requests.RequestException:
+            if attempt == tries - 1:
+                return None
+            time.sleep(1)
+            continue
+        if resp.status_code == 200:
+            return resp.json()
+        last = attempt == tries - 1
+        if resp.status_code == 429:
+            wait = _groq_wait(resp)
+            if wait is None or last:
+                return None
+            time.sleep(wait)
+        elif resp.status_code >= 500 or "tool_use_failed" in resp.text:
+            if last:
+                return None
+            time.sleep(1)
+        else:
+            return None                                   # bad key / bad request: the backup may still work
+    return None
+
+
+def groq_turn(feature_prompt: str, tools: list[dict], messages: list[dict], key: str) -> Turn | None:
+    """One turn on Groq. Returns None when Groq can't answer (busy, out of quota), so the caller can use the backup."""
+    schemas = {t["name"]: t["input_schema"] for t in tools}
+    body = {
+        "model": GROQ_MODEL,
+        "messages": to_openai(SAFETY_RULES + "\n\n" + feature_prompt, messages),
+        "tools": [{"type": "function", "function": {"name": t["name"], "description": t["description"],
+                                                    "parameters": t["input_schema"]}} for t in tools],
+        "tool_choice": "auto",
+        "max_completion_tokens": 4000,
+        "reasoning_effort": GROQ_REASONING,
+        "include_reasoning": False,
+    }
+    data = groq_request(body, key)
+    if not data or not data.get("choices"):
+        return None
+    choice = data["choices"][0]
+    reason = choice.get("finish_reason", "stop")
+    if reason == "content_filter":
+        return Turn(error="I can't help with that one. Try describing what's going on at home.", model=GROQ_MODEL)
+    if reason == "length":
+        return Turn(error="The answer got cut off. Please try describing the problem more briefly.", model=GROQ_MODEL)
+
+    msg = choice.get("message") or {}
+    turn, content = Turn(model=GROQ_MODEL), []
+    text = (msg.get("content") or "").strip()
+    if text:
+        turn.text = text
+        content.append({"type": "text", "text": text})
+    for tc in msg.get("tool_calls") or []:
+        fn = tc.get("function") or {}
+        name = fn.get("name", "")
+        try:
+            raw = json.loads(fn.get("arguments") or "{}")
+            raw = raw if isinstance(raw, dict) else {}
+            bad = []
+        except json.JSONDecodeError:
+            raw, bad = {}, ["bad_arguments"]
+        if name in schemas:
+            args, problems = conform(raw, schemas[name])
+        else:
+            args, problems = raw, ["unknown_tool"]
+        cid = tc.get("id") or f"local_{uuid.uuid4().hex[:12]}"
+        turn.calls.append(ToolCall(cid, name, args, sorted(set(guardrails.check_output(args) + problems + bad))))
+        content.append({"type": "tool_use", "id": cid, "name": name, "input": args})
+    if turn.text:
+        turn.text_blocked = guardrails.check_output({"text": turn.text})
+    if not turn.calls and not turn.text:
+        return None                                       # empty answer: let the backup try
     turn.assistant_content = content
     return turn
