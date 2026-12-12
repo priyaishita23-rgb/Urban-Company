@@ -1,6 +1,6 @@
 # AI Evidence Log (working draft)
 
-> A running record that gets copied into the final Google Doc (anyone with the link can view).
+> Final Google Doc (anyone with the link can view): https://docs.google.com/document/d/1WSnsKhJwlc44QkghPi32mxzhILp3qoqQUyEgFAUxa0A/edit?usp=sharing
 > Sections: (1) sources and volume, (2) golden set vs AI, (3) places where we rejected or corrected AI output.
 
 ---
