@@ -26,6 +26,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
 import brain  # noqa: E402
+import feature  # noqa: E402
 import guardrails as g  # noqa: E402
 import home_record  # noqa: E402
 import session  # noqa: E402
@@ -122,6 +123,26 @@ def offline() -> bool:
     except ValueError:
         results.append((True, "record: rejects a bad file"))
 
+    # Gemini adapter: schema conforming + history conversion (no network)
+    rec_schema = next(t["input_schema"] for t in feature.TOOLS if t["name"] == "recommend_service")
+    fixed, probs = brain.conform({"category": "Plumber", "confidence": "HIGH", "extra": 1}, rec_schema)
+    results.append((fixed["confidence"] == "high" and "extra" not in fixed and set(fixed) == set(rec_schema["properties"])
+                    and not probs, "gemini: conform fills missing fields, drops extras, fixes enum case"))
+    _, probs = brain.conform({"category": "Astrologer", "confidence": "high"}, rec_schema)
+    results.append((probs == ["invalid_category"], "gemini: conform flags an unknown category"))
+    part = {"functionCall": {"name": "ask_clarifying_question", "args": {}, "id": "g1"}, "thoughtSignature": "SIG"}
+    hist = [{"role": "user", "content": [{"type": "text", "text": "hi"}]},
+            {"role": "assistant", "content": [{"type": "tool_use", "id": "g1", "name": "ask_clarifying_question",
+                                               "input": {}, "gemini_part": part}]},
+            {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "g1", "content": "ok"},
+                                         {"type": "text", "text": "Stove"}]}]
+    gc = brain.to_gemini(hist)
+    fr = gc[2]["parts"][0].get("functionResponse", {})
+    results.append(([c["role"] for c in gc] == ["user", "model", "user"] and gc[1]["parts"][0] == part
+                    and fr.get("name") == "ask_clarifying_question" and fr.get("id") == "g1"
+                    and gc[2]["parts"][1] == {"text": "Stove"},
+                    "gemini: history conversion keeps signatures and links tool results"))
+
     for ok, label in results:
         print(f"{'PASS' if ok else 'FAIL'} {label}")
     passed = sum(ok for ok, _ in results)
@@ -171,7 +192,7 @@ def check_case(case: dict, turns: list[brain.Turn]) -> list[str]:
 
 def live(only: set[str] | None) -> bool:
     if not brain.api_key():
-        sys.exit("ANTHROPIC_API_KEY is empty. Add it to .env first (or run with --offline).")
+        sys.exit("No AI key found. Add GEMINI_API_KEY (or ANTHROPIC_API_KEY) to .env first (or run with --offline).")
     cases = [json.loads(line) for line in (HERE / "cases.jsonl").open(encoding="utf-8")]
     if only:
         cases = [c for c in cases if c["id"] in only]
@@ -195,7 +216,7 @@ def live(only: set[str] | None) -> bool:
     out_dir.mkdir(exist_ok=True)
     out = out_dir / f"{time.strftime('%Y%m%d-%H%M%S')}.json"
     summary = {g_: f"{p}/{n}" for g_, (p, n) in by_group.items()}
-    out.write_text(json.dumps({"model": brain.MODEL, "summary": summary, "cases": rows}, ensure_ascii=False, indent=1))
+    out.write_text(json.dumps({"provider": brain.provider(), "model": brain.model_name(), "summary": summary, "cases": rows}, ensure_ascii=False, indent=1))
     print(f"\n{summary} -> {out.relative_to(HERE.parents[1])}")
     return all(p == n for p, n in by_group.values())
 

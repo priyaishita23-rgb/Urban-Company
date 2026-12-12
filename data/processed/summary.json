@@ -1,0 +1,753 @@
+{
+  "volumes": {
+    "items_collected": 3500,
+    "items_tagged": 3500,
+    "substantive": 2344,
+    "by_source": {
+      "playstore": 3000,
+      "appstore": 500
+    }
+  },
+  "playstore_bias": {
+    "real_share": {
+      "1": 0.028172496693868933,
+      "2": 0.004044685556374628,
+      "3": 0.011225565190977688,
+      "4": 0.09343663526613892,
+      "5": 0.8631206172926398
+    },
+    "sample_share": {
+      "1": 0.2,
+      "2": 0.2,
+      "3": 0.2,
+      "4": 0.2,
+      "5": 0.2
+    }
+  },
+  "themes": {
+    "R1": {
+      "name": "Attached to a person, not the platform",
+      "count": 15,
+      "raw_share": 0.0064,
+      "real_mix_share": 0.0153,
+      "link_to_not_returning": 0.0,
+      "nothing_went_wrong_count": 13,
+      "controllability": 0.5,
+      "opportunity_score": 0.38,
+      "top_categories": [
+        [
+          "unknown",
+          10
+        ],
+        [
+          "salon_women",
+          3
+        ],
+        [
+          "appliance_repair",
+          1
+        ],
+        [
+          "carpenter",
+          1
+        ]
+      ],
+      "quiet": true
+    },
+    "R2": {
+      "name": "Can't get the same professional again",
+      "count": 22,
+      "raw_share": 0.0094,
+      "real_mix_share": 0.0014,
+      "link_to_not_returning": 0.045,
+      "nothing_went_wrong_count": 3,
+      "controllability": 0.3,
+      "opportunity_score": 0.02,
+      "top_categories": [
+        [
+          "unknown",
+          13
+        ],
+        [
+          "instahelp",
+          6
+        ],
+        [
+          "cleaning",
+          2
+        ],
+        [
+          "salon_women",
+          1
+        ]
+      ],
+      "quiet": true
+    },
+    "R3": {
+      "name": "Pulled off-platform (pro offers to come directly / private services)",
+      "count": 7,
+      "raw_share": 0.003,
+      "real_mix_share": 0.0009,
+      "link_to_not_returning": 0.0,
+      "nothing_went_wrong_count": 0,
+      "controllability": 0.3,
+      "opportunity_score": 0.01,
+      "top_categories": [
+        [
+          "ac",
+          3
+        ],
+        [
+          "unknown",
+          1
+        ],
+        [
+          "plumbing",
+          1
+        ],
+        [
+          "cleaning",
+          1
+        ],
+        [
+          "salon_women",
+          1
+        ]
+      ],
+      "quiet": true
+    },
+    "R4": {
+      "name": "Local provider is good enough (cheaper / faster / known)",
+      "count": 56,
+      "raw_share": 0.0239,
+      "real_mix_share": 0.0065,
+      "link_to_not_returning": 0.536,
+      "nothing_went_wrong_count": 7,
+      "controllability": 0.6,
+      "opportunity_score": 0.4,
+      "top_categories": [
+        [
+          "unknown",
+          26
+        ],
+        [
+          "appliance_repair",
+          10
+        ],
+        [
+          "ac",
+          5
+        ],
+        [
+          "electrician",
+          3
+        ],
+        [
+          "instahelp",
+          3
+        ]
+      ],
+      "quiet": true
+    },
+    "R5": {
+      "name": "Need is rare or reactive (book only when something breaks)",
+      "count": 0,
+      "raw_share": 0.0,
+      "real_mix_share": 0.0,
+      "link_to_not_returning": 0.0,
+      "nothing_went_wrong_count": 0,
+      "controllability": 0.9,
+      "opportunity_score": 0.0,
+      "top_categories": [],
+      "quiet": true
+    },
+    "R6": {
+      "name": "Menu doesn't fit the need (minimum order, no small job, can't customise, missing service)",
+      "count": 161,
+      "raw_share": 0.0687,
+      "real_mix_share": 0.0555,
+      "link_to_not_returning": 0.056,
+      "nothing_went_wrong_count": 104,
+      "controllability": 0.4,
+      "opportunity_score": 1.24,
+      "top_categories": [
+        [
+          "unknown",
+          50
+        ],
+        [
+          "cleaning",
+          41
+        ],
+        [
+          "instahelp",
+          25
+        ],
+        [
+          "other",
+          10
+        ],
+        [
+          "salon_women",
+          9
+        ]
+      ],
+      "quiet": true
+    },
+    "R7": {
+      "name": "Doesn't know what service they need (wants guidance / diagnosis)",
+      "count": 7,
+      "raw_share": 0.003,
+      "real_mix_share": 0.0011,
+      "link_to_not_returning": 0.0,
+      "nothing_went_wrong_count": 5,
+      "controllability": 0.9,
+      "opportunity_score": 0.05,
+      "top_categories": [
+        [
+          "unknown",
+          4
+        ],
+        [
+          "appliance_repair",
+          1
+        ],
+        [
+          "pest_control",
+          1
+        ],
+        [
+          "cleaning",
+          1
+        ]
+      ],
+      "quiet": true
+    },
+    "R8": {
+      "name": "UC is the default for any home need (returner pattern)",
+      "count": 40,
+      "raw_share": 0.0171,
+      "real_mix_share": 0.0468,
+      "link_to_not_returning": 0.025,
+      "nothing_went_wrong_count": 36,
+      "controllability": 0.8,
+      "opportunity_score": 1.96,
+      "top_categories": [
+        [
+          "unknown",
+          31
+        ],
+        [
+          "other",
+          3
+        ],
+        [
+          "cleaning",
+          3
+        ],
+        [
+          "instahelp",
+          2
+        ],
+        [
+          "ac",
+          1
+        ]
+      ],
+      "quiet": true
+    },
+    "R9": {
+      "name": "Switched to a competitor app",
+      "count": 36,
+      "raw_share": 0.0154,
+      "real_mix_share": 0.0055,
+      "link_to_not_returning": 0.722,
+      "nothing_went_wrong_count": 3,
+      "controllability": 0.3,
+      "opportunity_score": 0.2,
+      "top_categories": [
+        [
+          "unknown",
+          19
+        ],
+        [
+          "instahelp",
+          11
+        ],
+        [
+          "salon_women",
+          2
+        ],
+        [
+          "cleaning",
+          2
+        ],
+        [
+          "plumbing",
+          1
+        ]
+      ],
+      "quiet": true
+    },
+    "E1": {
+      "name": "Cancellations, no-shows, no professional available, reschedules",
+      "count": 647,
+      "raw_share": 0.276,
+      "real_mix_share": 0.114,
+      "link_to_not_returning": 0.213,
+      "nothing_went_wrong_count": 3,
+      "controllability": 0.2,
+      "opportunity_score": 1.63,
+      "top_categories": [
+        [
+          "unknown",
+          319
+        ],
+        [
+          "instahelp",
+          162
+        ],
+        [
+          "cleaning",
+          67
+        ],
+        [
+          "native_product",
+          24
+        ],
+        [
+          "appliance_repair",
+          18
+        ]
+      ],
+      "quiet": false
+    },
+    "E2": {
+      "name": "Support is a bot / no human / can't reach anyone",
+      "count": 514,
+      "raw_share": 0.2193,
+      "real_mix_share": 0.0993,
+      "link_to_not_returning": 0.255,
+      "nothing_went_wrong_count": 8,
+      "controllability": 0.5,
+      "opportunity_score": 3.75,
+      "top_categories": [
+        [
+          "unknown",
+          287
+        ],
+        [
+          "instahelp",
+          59
+        ],
+        [
+          "native_product",
+          45
+        ],
+        [
+          "cleaning",
+          43
+        ],
+        [
+          "appliance_repair",
+          34
+        ]
+      ],
+      "quiet": false
+    },
+    "E3": {
+      "name": "Price and fees (platform fee, surge, rising prices, minimum order cost)",
+      "count": 520,
+      "raw_share": 0.2218,
+      "real_mix_share": 0.1064,
+      "link_to_not_returning": 0.162,
+      "nothing_went_wrong_count": 70,
+      "controllability": 0.0,
+      "opportunity_score": 0.0,
+      "top_categories": [
+        [
+          "unknown",
+          335
+        ],
+        [
+          "instahelp",
+          56
+        ],
+        [
+          "cleaning",
+          48
+        ],
+        [
+          "appliance_repair",
+          27
+        ],
+        [
+          "plumbing",
+          15
+        ]
+      ],
+      "quiet": false
+    },
+    "E4": {
+      "name": "Extra charges or upselling at the home",
+      "count": 113,
+      "raw_share": 0.0482,
+      "real_mix_share": 0.0201,
+      "link_to_not_returning": 0.31,
+      "nothing_went_wrong_count": 0,
+      "controllability": 0.3,
+      "opportunity_score": 0.49,
+      "top_categories": [
+        [
+          "unknown",
+          46
+        ],
+        [
+          "appliance_repair",
+          22
+        ],
+        [
+          "carpenter",
+          8
+        ],
+        [
+          "cleaning",
+          8
+        ],
+        [
+          "ac",
+          8
+        ]
+      ],
+      "quiet": false
+    },
+    "E5": {
+      "name": "Work quality (incomplete, rushed, scope disputes)",
+      "count": 413,
+      "raw_share": 0.1762,
+      "real_mix_share": 0.0785,
+      "link_to_not_returning": 0.208,
+      "nothing_went_wrong_count": 0,
+      "controllability": 0.2,
+      "opportunity_score": 1.11,
+      "top_categories": [
+        [
+          "unknown",
+          147
+        ],
+        [
+          "cleaning",
+          89
+        ],
+        [
+          "appliance_repair",
+          37
+        ],
+        [
+          "instahelp",
+          37
+        ],
+        [
+          "ac",
+          28
+        ]
+      ],
+      "quiet": false
+    },
+    "E6": {
+      "name": "Fix didn't last / warranty or redo friction",
+      "count": 71,
+      "raw_share": 0.0303,
+      "real_mix_share": 0.0134,
+      "link_to_not_returning": 0.254,
+      "nothing_went_wrong_count": 0,
+      "controllability": 0.5,
+      "opportunity_score": 0.51,
+      "top_categories": [
+        [
+          "appliance_repair",
+          18
+        ],
+        [
+          "unknown",
+          16
+        ],
+        [
+          "ac",
+          13
+        ],
+        [
+          "native_product",
+          8
+        ],
+        [
+          "cleaning",
+          6
+        ]
+      ],
+      "quiet": false
+    },
+    "E7": {
+      "name": "Rating pressure (pros ask for 5 stars, ratings affect price/availability)",
+      "count": 32,
+      "raw_share": 0.0137,
+      "real_mix_share": 0.0046,
+      "link_to_not_returning": 0.156,
+      "nothing_went_wrong_count": 2,
+      "controllability": 0.2,
+      "opportunity_score": 0.06,
+      "top_categories": [
+        [
+          "unknown",
+          16
+        ],
+        [
+          "instahelp",
+          7
+        ],
+        [
+          "cleaning",
+          6
+        ],
+        [
+          "ac",
+          2
+        ],
+        [
+          "salon_women",
+          1
+        ]
+      ],
+      "quiet": false
+    },
+    "E8": {
+      "name": "App bugs (location, crashes, payments)",
+      "count": 157,
+      "raw_share": 0.067,
+      "real_mix_share": 0.0277,
+      "link_to_not_returning": 0.076,
+      "nothing_went_wrong_count": 13,
+      "controllability": 0.6,
+      "opportunity_score": 0.96,
+      "top_categories": [
+        [
+          "unknown",
+          111
+        ],
+        [
+          "instahelp",
+          20
+        ],
+        [
+          "cleaning",
+          8
+        ],
+        [
+          "native_product",
+          6
+        ],
+        [
+          "salon_women",
+          5
+        ]
+      ],
+      "quiet": false
+    },
+    "E9": {
+      "name": "Native product issues (water purifier, smart lock) - out of scope",
+      "count": 72,
+      "raw_share": 0.0307,
+      "real_mix_share": 0.0175,
+      "link_to_not_returning": 0.333,
+      "nothing_went_wrong_count": 0,
+      "controllability": 0.0,
+      "opportunity_score": 0.0,
+      "top_categories": [
+        [
+          "native_product",
+          63
+        ],
+        [
+          "appliance_repair",
+          8
+        ],
+        [
+          "salon_women",
+          1
+        ]
+      ],
+      "quiet": false
+    },
+    "P1": {
+      "name": "Positive service experience, no further reason given",
+      "count": 410,
+      "raw_share": 0.1749,
+      "real_mix_share": 0.6222,
+      "link_to_not_returning": 0.002,
+      "nothing_went_wrong_count": 357,
+      "controllability": 0.0,
+      "opportunity_score": 0.0,
+      "top_categories": [
+        [
+          "unknown",
+          276
+        ],
+        [
+          "cleaning",
+          52
+        ],
+        [
+          "instahelp",
+          18
+        ],
+        [
+          "salon_women",
+          16
+        ],
+        [
+          "appliance_repair",
+          15
+        ]
+      ],
+      "quiet": false
+    },
+    "X": {
+      "name": "Not about a UC customer experience / unclear",
+      "count": 69,
+      "raw_share": 0.0294,
+      "real_mix_share": 0.017,
+      "link_to_not_returning": 0.145,
+      "nothing_went_wrong_count": 25,
+      "controllability": 0.0,
+      "opportunity_score": 0.0,
+      "top_categories": [
+        [
+          "unknown",
+          60
+        ],
+        [
+          "instahelp",
+          3
+        ],
+        [
+          "other",
+          3
+        ],
+        [
+          "pest_control",
+          1
+        ],
+        [
+          "ac",
+          1
+        ]
+      ],
+      "quiet": false
+    }
+  },
+  "return_signal": {
+    "unknown": 1789,
+    "wont_return": 292,
+    "switched": 53,
+    "returned": 143,
+    "will_return": 67
+  },
+  "alternatives": {
+    "diy": 5,
+    "local_provider": 81,
+    "same_pro_direct": 8,
+    "competitor_app": 73,
+    "own_maid_or_bai": 13
+  },
+  "competitors": {
+    "none": 381,
+    "snabbit": 17,
+    "unknown": 59,
+    "samsung": 1,
+    "nobroker": 2,
+    "snabbit, pronto": 3,
+    "get look or ym": 1,
+    "null": 89,
+    "snabit, pronto": 1,
+    "local electrician": 1,
+    "another app": 1,
+    "competitor": 1,
+    "presto serive": 1,
+    "yes madam": 2,
+    "nobroker app": 1,
+    "uber": 2,
+    "pronto, snabbit": 1,
+    "urvann": 2,
+    "voltas": 1,
+    "hitachi": 1,
+    "ola": 1,
+    "pronto": 1,
+    "eureka and kent": 1,
+    "prompts app": 1,
+    "lg service person": 1,
+    "kent": 1,
+    "atomberg": 1
+  },
+  "nothing_went_wrong": {
+    "count": 562,
+    "share": 0.2398
+  },
+  "categories": {
+    "carpenter": 36,
+    "native_product": 85,
+    "pest_control": 11,
+    "unknown": 1347,
+    "cleaning": 254,
+    "other": 29,
+    "instahelp": 262,
+    "plumbing": 34,
+    "appliance_repair": 113,
+    "ac": 62,
+    "electrician": 22,
+    "salon_women": 75,
+    "painting": 8,
+    "salon_men": 6
+  },
+  "primary_by_source": {
+    "playstore": {
+      "E1": 464,
+      "E9": 41,
+      "E5": 259,
+      "E2": 185,
+      "E4": 66,
+      "E3": 322,
+      "X": 55,
+      "E8": 94,
+      "R6": 122,
+      "E6": 37,
+      "R2": 9,
+      "R4": 20,
+      "P1": 245,
+      "E7": 17,
+      "R3": 4,
+      "R9": 4,
+      "R7": 5,
+      "R8": 20,
+      "R1": 5
+    },
+    "appstore": {
+      "X": 13,
+      "E4": 11,
+      "E5": 40,
+      "E1": 76,
+      "P1": 92,
+      "E8": 19,
+      "E2": 38,
+      "E3": 31,
+      "R6": 14,
+      "R8": 18,
+      "R1": 3,
+      "E9": 7,
+      "E6": 3,
+      "E7": 1,
+      "R9": 2,
+      "R4": 1,
+      "R3": 1
+    }
+  }
+}

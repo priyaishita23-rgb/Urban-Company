@@ -96,6 +96,22 @@ A customer only returns if **all four** things happen in the 90 days after the a
 | 3 | C1: the pro pulls the customer off-platform | Real (2 of 20, UC tracks it), but the cause is on the pro side, and the rules stop us changing pro management | ⚠️ Partly |
 | — | Quality / cancellations / price | Big in 1★ reviews but not controllable from the customer side within the rules | ❌ |
 
-**Engine cross-check (fill after tagging):** opportunity score for R5 (rare/reactive) = __, R7 (doesn't know what they need) = __, R8 (UC for everything) = __, R3 (off-platform) = __.
+**Engine cross-check (Sat 12 Dec, 3,500 reviews tagged by Gemma 4; 2,344 long enough to read):**
+
+| Theme | Reviews | Share at the real star mix | Opportunity score |
+|---|---|---|---|
+| R5 need is rare / reactive | **0** | 0% | 0.00 |
+| R7 doesn't know what service they need | 7 | 0.1% | 0.05 |
+| R8 UC is the default for any home need (returners) | 40 | 4.7% | **1.96** (2nd overall) |
+| R3 pulled off-platform | 7 | 0.1% | 0.01 |
+| R4 local provider is good enough | 56 | 0.7% | 0.40 |
+| *For scale:* E2 support is a bot / can't reach a human | 514 | 9.9% | 3.75 (1st) |
+| *For scale:* E1 cancellations / no-shows | 647 | 11.4% | 1.63 |
+
+**What this means, in plain words:**
+- **Reviews barely show the quiet leaks.** People who simply never needed UC again (R5) or didn't know what to book (R7) don't write app reviews, so the engine finds almost none. Reviews are dominated by loud problems: cancellations, support bots, prices.
+- **That's why the survey and interviews carry leaks 1–2.** In the survey, "no need yet" was the second-biggest answer (6 of 20), and all 6 interviews fit H5: people leave UC for a job once they have "their own person" who knows their home, and stay where they don't.
+- **R8 supports the direction.** The returners' pattern ("whenever I have any problem at home, I know I can simply book") ranks 2nd and is almost always "nothing went wrong" (36 of 40). It's the habit we want first-time customers to form.
+- **Limitation:** an R5 count of zero may partly be the model under-using that label. The 20-item golden set (Ishita's labels vs the AI's) checks this.
 
 **Interview check (fill after Friday):** which of leaks 1–2 shows up more, and in which categories?

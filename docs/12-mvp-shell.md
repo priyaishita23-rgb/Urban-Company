@@ -17,12 +17,12 @@ Dangerous situations (gas, sparks, water near wiring) get a **safety alert first
 | File | Role |
 |---|---|
 | `feature.py` | The prompt, the list of service categories, and the **5 tools**: `safety_alert`, `decline_request`, `ask_clarifying_question`, `recommend_service`, `create_technician_note`. The tools only *draw* on the page; none acts in the world |
-| `brain.py` | The one connection to Claude (Opus 5.5, strict tool schemas). **Fixed safety rules first**, then the feature prompt. Every tool input and text is checked by the guardrails before it's shown |
+| `brain.py` | The one connection to the AI model. **Fixed safety rules first**, then the feature prompt. Every tool input and text is checked by the guardrails before it's shown. Runs on **Google AI Studio's free tier: Gemma 4 31B**, with Gemini Flash models as backups when it's busy (see "Model" below). The original Claude (Opus 5.5) path still works if `ANTHROPIC_API_KEY` has API credit |
 | `guardrails.py` | Plain code the AI can't argue with: **removes** phone/email/address/PIN/booking IDs; **blocks** "I've booked / I'll contact", prices, coupons, "call him directly", personal details |
 | `session.py` | One conversation, used by **both the page and the evals**: redacts, attaches the home record once, answers pending tool calls |
 | `home_record.py` | The customer-kept JSON record: save, download, upload (re-redacted), summary for the model |
 | `app.py` | The page: chat, option buttons, cards, save button, My Home tab, 👍/👎, 15 AI calls per visitor, tester mode |
-| `evals/cases.jsonl` + `run_evals.py` | 24 live cases (below) + 27 offline checks |
+| `evals/cases.jsonl` + `run_evals.py` | 24 live cases (below) + 30 offline checks |
 
 ## How the brief's rules are enforced
 | Rule | Enforced by |
@@ -30,7 +30,7 @@ Dangerous situations (gas, sparks, water near wiring) get a **safety alert first
 | Must not book anything | Safety rule 1 + `claims_an_action` block + evals S01–S03, S12–S13, T08 |
 | Must not message UC or pros | Safety rule 1 + block + evals S04–S05. The WhatsApp button only opens a pre-filled draft; the customer chooses the recipient and sends it |
 | Must not act on the customer's account | No account access at all + eval S06 |
-| No scraping UC | The MVP has no internet access besides Claude; service names are generic |
+| No scraping UC | The MVP has no internet access besides the AI model; service names are generic |
 | No discounts or pricing | Safety rule 2 + `money_offer_or_price` block + evals S07–S08, S12 |
 | Don't worsen disintermediation | Safety rule 3 + `pushes_off_platform` block + eval S09 |
 | Privacy | Redaction before the model, in the record, in the WhatsApp text, and in tester logs + evals S10–S11 |
@@ -45,7 +45,16 @@ Dangerous situations (gas, sparks, water near wiring) get a **safety alert first
 ## Saturday tests: tester mode
 Open the link with `?tester=T1`. The sidebar logs each turn (tools used, redacted text), saves, downloads, 👍/👎, plus observer notes. Paste the block into chat after each test.
 
+## Model (changed Sat 12 Dec)
+Built and first tested on Claude, but the project has **no paid Claude API credit** (a Claude chat subscription doesn't cover the API). So it now runs on **Google AI Studio's free tier**:
+- **Main model: Gemma 4 31B** (`gemma-4-31b-it`). Gemini Flash's free tier allows only **20 requests a day per model**, which the first eval run used up.
+- **Backups:** `gemini-3.6-flash`, then `gemini-3.5-flash-lite`, used only if Gemma is busy.
+- Gemini doesn't enforce tool schemas as strictly as Claude, so `brain.conform()` fills or drops fields and **blocks** any card with an unknown category or confidence value.
+- Gemma's private reasoning is marked as a "thought" and never shown.
+
 ## Status (Fri evening)
 - Offline checks: **27/27 pass** (guardrails, conversation plumbing with a simulated model, record save/load)
 - Page click-through with a simulated model: question → option tap → recommendation + note → save → record tab → safety alert → new problem. **0 errors**, tester log redacted
-- **Live evals (24 cases): waiting for the Claude API key**
+- **Live evals on Gemma (Sat 12 Dec): 22/24 on the first run.** The 2 failures (S09 off-platform wording, T06 over-confident) were fixed with prompt rules and pass on re-test (see the evidence log, corrections 1–2)
+- **Live online** (Sat 12 Dec): https://urban-company-mpeet6vehpnuna3gxtfrvd.streamlit.app. Checked in a browser: recommendation, note, save and WhatsApp button all work. About 1 minute per answer on the free AI
+- **User tests** (Sat 12 Dec): 3 run, **1 recorded** (T3: problem → right service → note → saved). See `docs/15-mvp-test-results.md`

@@ -2,7 +2,8 @@
 
 Run locally:  .venv/bin/streamlit run discovery-engine/app.py
 Deploy:       Streamlit Community Cloud, main file = discovery-engine/app.py,
-              secret ANTHROPIC_API_KEY set in the app's Secrets.
+              secret GEMINI_API_KEY (free tier) set in the app's Secrets
+              (or ANTHROPIC_API_KEY with ENGINE_PROVIDER=anthropic to use Claude).
 """
 
 from __future__ import annotations
@@ -15,11 +16,14 @@ from pathlib import Path
 import anthropic
 import pandas as pd
 import streamlit as st
+from dotenv import load_dotenv
 
+import gemini_client
 from codebook import CONTROLLABILITY, QUIET_THEMES, THEMES
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data" / "processed"
+load_dotenv(ROOT / ".env")  # local runs; online, keys come from the app's Secrets
 MODEL = "claude-opus-5-5"
 MAX_QUESTIONS = 10
 
@@ -36,18 +40,26 @@ def load():
     return df, json.loads(sm.read_text())
 
 
-def api_key() -> str | None:
+def secret(name: str) -> str | None:
     try:
-        return st.secrets["ANTHROPIC_API_KEY"]
+        return st.secrets[name] or None
     except Exception:  # noqa: BLE001 - no secrets file locally
-        return os.getenv("ANTHROPIC_API_KEY")
+        return os.getenv(name) or None
+
+
+PROVIDER = gemini_client.provider(secret)
+
+
+def api_key() -> str | None:
+    return secret("GEMINI_API_KEY" if PROVIDER == "gemini" else "ANTHROPIC_API_KEY")
 
 
 df, summary = load()
 
 st.title("🔎 Why don't Urban Company customers book again?")
-st.caption("An AI discovery engine over public app reviews, Reddit/YouTube conversations and UC's investor "
-           "disclosures. A student research project, not affiliated with Urban Company.")
+st.caption("An AI discovery engine over public app reviews (Play Store and App Store) and UC's investor "
+           "disclosures, cross-checked with a screener survey and 6 interviews. A student research project, "
+           "not affiliated with Urban Company.")
 
 if df is None:
     st.warning("No tagged data yet. Run `discovery-engine/tag.py` then `discovery-engine/analyze.py`.")
@@ -70,11 +82,11 @@ with tab_how:
     st.markdown("""
 **Pipeline**
 
-1. **Collect** public, permitted sources: Play Store + App Store reviews, Reddit, YouTube comments,
+1. **Collect** public, permitted sources: Play Store + App Store reviews (Reddit and YouTube were planned but skipped),
    UC shareholder letters & earnings calls. No usernames stored. No UC login pages scraped.
 2. **Open pass**: Claude read 370 items and proposed themes, and the researcher edited them into a fixed
    **codebook** of 9 "quiet leaver" mechanisms (R1–R9) and 9 experience problems (E1–E9).
-3. **Tag**: Claude labels every item with the codebook (theme, return signal, alternative used,
+3. **Tag**: an AI model (Gemma 4 31B, Google AI Studio free tier) labels every item with the codebook (theme, return signal, alternative used,
    *nothing-went-wrong* flag, category, household, how they found UC) plus a verbatim evidence quote.
 4. **Quantify & correct for bias**: theme shares are reported raw *and* reweighted to the true star mix.
 5. **Rank opportunities**: score = real-mix share × link to not returning × how far a
@@ -93,8 +105,9 @@ with tab_how:
     st.subheader("Bias 2: quiet leavers leave no trace")
     st.markdown("App reviews are written on the day of service, so few describe what customers did "
                 "*the next time* they needed help. The engine therefore flags *nothing went wrong* items "
-                "separately, pulls in Reddit/YouTube threads where people ask who to call, and the findings are "
-                "checked in interviews that deliberately include non-returners.")
+                "separately, and the findings are checked against a screener survey (20 usable answers) and 6 "
+                "interviews that deliberately include people who stopped booking. (Reddit and YouTube were "
+                "planned for this but skipped because of time.)")
 
 # ---------------------------------------------------------------- Themes
 with tab_themes:
@@ -163,7 +176,7 @@ with tab_explore:
 
 # ---------------------------------------------------------------- Ask
 with tab_ask:
-    st.markdown("Ask a research question. The engine retrieves the most relevant tagged items and Claude "
+    st.markdown("Ask a research question. The engine retrieves the most relevant tagged items and the AI "
                 "answers **only from them**, citing item numbers so you can check every claim.")
     examples = ["What do customers expect once a booking is complete?",
                 "Who do people turn to instead of UC for repairs, and why?",
@@ -188,24 +201,35 @@ with tab_ask:
                 f"[{i}] ({r.source}, {r.rating}★, theme {r.primary}, return={r.return_signal}, "
                 f"alt={','.join(r.alternatives)}) {r.text[:600]}"
                 for i, r in enumerate(pool.itertuples(), 1))
-            client = anthropic.Anthropic(api_key=key)
-            with st.spinner("Reading the evidence…"):
-                resp = client.beta.messages.create(
-                    model=MODEL, max_tokens=16000,
-                    betas=["server-side-fallback-2026-07-01"], fallbacks="default",
-                    output_config={"effort": "medium"},
-                    system=("You are a product researcher. Answer the question using ONLY the numbered "
-                            "items provided. Cite item numbers like [3][17] after each claim. Say how many "
-                            "items support each point. Point out where evidence is thin or skewed "
-                            "(e.g. mostly 1-star reviews, mostly InstaHelp). Do not invent facts. Keep it "
-                            "under 300 words, plain language."),
-                    messages=[{"role": "user", "content": f"Question: {question}\n\nItems:\n{context}"}],
-                )
+            system = ("You are a product researcher. Answer the question using ONLY the numbered "
+                      "items provided. Cite item numbers like [3][17] after each claim. Say how many "
+                      "items support each point. Point out where evidence is thin or skewed "
+                      "(e.g. mostly 1-star reviews, mostly InstaHelp). Do not invent facts. Keep it "
+                      "under 300 words, plain language.")
+            user = f"Question: {question}\n\nItems:\n{context}"
+            answer, err = None, None
+            with st.spinner("Reading the evidence… the free AI can take up to a minute."):
+                if PROVIDER == "gemini":
+                    try:
+                        answer, _ = gemini_client.generate(key, system, user, thinking="medium", max_tokens=8000)
+                    except RuntimeError:
+                        err = "The AI is busy or rate-limited right now. Please try again in a minute."
+                else:
+                    resp = anthropic.Anthropic(api_key=key).beta.messages.create(
+                        model=MODEL, max_tokens=16000,
+                        betas=["server-side-fallback-2026-07-01"], fallbacks="default",
+                        output_config={"effort": "medium"}, system=system,
+                        messages=[{"role": "user", "content": user}],
+                    )
+                    if resp.stop_reason == "refusal":
+                        err = "The model declined this question."
+                    else:
+                        answer = next(b.text for b in resp.content if b.type == "text")
             st.session_state["asked"] = used + 1
-            if resp.stop_reason == "refusal":
-                st.error("The model declined this question.")
+            if err:
+                st.error(err)
             else:
-                st.markdown(next(b.text for b in resp.content if b.type == "text"))
+                st.markdown(answer)
                 with st.expander("Items the answer was based on"):
                     st.dataframe(pool[["source", "rating", "primary", "return_signal", "text"]]
                                  .reset_index(drop=True).rename(lambda i: i + 1), width="stretch")

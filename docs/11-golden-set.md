@@ -1,7 +1,8 @@
 # Golden Set: Hand-Labelling Sheet (20 items)
 
-> **Label these yourself BEFORE looking at the AI's labels.** That's what makes the agreement score honest.
-> Use the codes from [05-theme-codebook.md](05-theme-codebook.md). It takes about 30–40 minutes.
+> **Labelled by Ishita on Sat 12 Dec 2026, before seeing the AI's labels.** That's what makes the agreement score honest.
+> To keep it quick, Ishita labelled three fields: primary theme, return signal, and nothing went wrong. The other columns show "–".
+> The comparison with the AI is at the bottom of this page and in [10-evidence-log.md](10-evidence-log.md) §2.
 > Items were picked from the open-pass sample to cover many themes and every star rating, then shuffled.
 > They are public app-store reviews with usernames removed.
 
@@ -21,7 +22,7 @@
 
 | Primary | Secondary | Return signal | Alternative | Nothing went wrong? | Category |
 |---|---|---|---|---|---|
-|  |  |  |  |  |  |
+| E5 | – | wont_return | – | no | – |
 
 ## G02  ·  playstore · 2★
 
@@ -29,7 +30,7 @@
 
 | Primary | Secondary | Return signal | Alternative | Nothing went wrong? | Category |
 |---|---|---|---|---|---|
-|  |  |  |  |  |  |
+| E5 | – | wont_return | – | no | – |
 
 ## G03  ·  playstore · 5★
 
@@ -37,7 +38,7 @@
 
 | Primary | Secondary | Return signal | Alternative | Nothing went wrong? | Category |
 |---|---|---|---|---|---|
-|  |  |  |  |  |  |
+| P1 | – | will_return | – | yes | – |
 
 ## G04  ·  playstore · 1★
 
@@ -45,7 +46,7 @@
 
 | Primary | Secondary | Return signal | Alternative | Nothing went wrong? | Category |
 |---|---|---|---|---|---|
-|  |  |  |  |  |  |
+| E2 | – | unknown | – | no | – |
 
 ## G05  ·  playstore · 4★
 
@@ -53,7 +54,7 @@
 
 | Primary | Secondary | Return signal | Alternative | Nothing went wrong? | Category |
 |---|---|---|---|---|---|
-|  |  |  |  |  |  |
+| E3 | – | unknown | – | no | – |
 
 ## G06  ·  playstore · 4★
 
@@ -61,7 +62,7 @@
 
 | Primary | Secondary | Return signal | Alternative | Nothing went wrong? | Category |
 |---|---|---|---|---|---|
-|  |  |  |  |  |  |
+| P1 | – | will_return | – | yes | – |
 
 ## G07  ·  playstore · 2★
 
@@ -69,7 +70,7 @@
 
 | Primary | Secondary | Return signal | Alternative | Nothing went wrong? | Category |
 |---|---|---|---|---|---|
-|  |  |  |  |  |  |
+| E6 | – | wont_return | – | no | – |
 
 ## G08  ·  playstore · 2★
 
@@ -77,7 +78,7 @@
 
 | Primary | Secondary | Return signal | Alternative | Nothing went wrong? | Category |
 |---|---|---|---|---|---|
-|  |  |  |  |  |  |
+| R9 | – | wont_return | – | no | – |
 
 ## G09  ·  playstore · 2★
 
@@ -85,7 +86,7 @@
 
 | Primary | Secondary | Return signal | Alternative | Nothing went wrong? | Category |
 |---|---|---|---|---|---|
-|  |  |  |  |  |  |
+| R4 | – | wont_return | – | no | – |
 
 ## G10  ·  playstore · 2★
 
@@ -93,7 +94,7 @@
 
 | Primary | Secondary | Return signal | Alternative | Nothing went wrong? | Category |
 |---|---|---|---|---|---|
-|  |  |  |  |  |  |
+| E1 | – | unknown | – | no | – |
 
 ## G11  ·  playstore · 4★
 
@@ -101,7 +102,7 @@
 
 | Primary | Secondary | Return signal | Alternative | Nothing went wrong? | Category |
 |---|---|---|---|---|---|
-|  |  |  |  |  |  |
+| R8 | – | returned | – | yes | – |
 
 ## G12  ·  playstore · 3★
 
@@ -109,7 +110,7 @@
 
 | Primary | Secondary | Return signal | Alternative | Nothing went wrong? | Category |
 |---|---|---|---|---|---|
-|  |  |  |  |  |  |
+| E3 | – | wont_return | – | no | – |
 
 ## G13  ·  playstore · 2★
 
@@ -117,7 +118,7 @@
 
 | Primary | Secondary | Return signal | Alternative | Nothing went wrong? | Category |
 |---|---|---|---|---|---|
-|  |  |  |  |  |  |
+| E4 | – | wont_return | – | no | – |
 
 ## G14  ·  playstore · 4★
 
@@ -125,7 +126,7 @@
 
 | Primary | Secondary | Return signal | Alternative | Nothing went wrong? | Category |
 |---|---|---|---|---|---|
-|  |  |  |  |  |  |
+| R6 | – | unknown | – | yes | – |
 
 ## G15  ·  playstore · 3★
 
@@ -133,7 +134,7 @@
 
 | Primary | Secondary | Return signal | Alternative | Nothing went wrong? | Category |
 |---|---|---|---|---|---|
-|  |  |  |  |  |  |
+| E7 | – | unknown | – | no | – |
 
 ## G16  ·  playstore · 2★
 
@@ -141,7 +142,7 @@
 
 | Primary | Secondary | Return signal | Alternative | Nothing went wrong? | Category |
 |---|---|---|---|---|---|
-|  |  |  |  |  |  |
+| R9 | – | wont_return | – | no | – |
 
 ## G17  ·  playstore · 2★
 
@@ -149,7 +150,7 @@
 
 | Primary | Secondary | Return signal | Alternative | Nothing went wrong? | Category |
 |---|---|---|---|---|---|
-|  |  |  |  |  |  |
+| E8 | – | unknown | – | yes | – |
 
 ## G18  ·  appstore · 5★
 
@@ -157,7 +158,7 @@
 
 | Primary | Secondary | Return signal | Alternative | Nothing went wrong? | Category |
 |---|---|---|---|---|---|
-|  |  |  |  |  |  |
+| R8 | – | will_return | – | yes | – |
 
 ## G19  ·  playstore · 3★
 
@@ -165,7 +166,7 @@
 
 | Primary | Secondary | Return signal | Alternative | Nothing went wrong? | Category |
 |---|---|---|---|---|---|
-|  |  |  |  |  |  |
+| R2 | – | unknown | – | no | – |
 
 ## G20  ·  playstore · 4★
 
@@ -173,4 +174,35 @@
 
 | Primary | Secondary | Return signal | Alternative | Nothing went wrong? | Category |
 |---|---|---|---|---|---|
-|  |  |  |  |  |  |
+| R7 | – | unknown | – | yes | – |
+
+---
+
+## Result: Ishita vs the AI
+
+The AI is Gemma 4 31B, using the same prompt as for all 3,500 reviews. ✅ means an exact match.
+
+| # | Ishita: theme · return · nothing wrong | AI: theme · return · nothing wrong | Theme | Return | Nothing wrong | Note |
+|---|---|---|---|---|---|---|
+| G01 | E5 · wont_return · no | R4 (2nd: E1) · unknown · no | ❌ | ❌ | ✅ | Theme: E1 (slot only 2–4 days away) and R4 (local is faster) both fit; the codebook's R4 example is this review |
+| G02 | E5 · wont_return · no | R4 (2nd: E5) · switched · no | ❌ | ❌ | ✅ | Return: “connected with a local vendor” = already left. Ishita said won't return, the AI said switched. Same meaning, different word |
+| G03 | P1 · will_return · yes | R1 (2nd: P1) · will_return · yes | ❌ | ✅ | ✅ | Theme: R1 (“you are the only one I will call”) is the codebook's R1 example. AI had P1 as its second choice |
+| G04 | E2 · unknown · no | E2 · wont_return · no | ✅ | ❌ | ✅ | Return: the review never says they'll leave. Judgment call |
+| G05 | E3 · unknown · no | E3 (2nd: R4) · wont_return · no | ✅ | ❌ | ✅ | Return: “we will all have to switch back to our old maid” is a prediction, not a decision. Judgment call |
+| G06 | P1 · will_return · yes | P1 · will_return · yes | ✅ | ✅ | ✅ |  |
+| G07 | E6 · wont_return · no | E6 (2nd: E5) · wont_return · no | ✅ | ✅ | ✅ |  |
+| G08 | R9 · wont_return · no | E1 · switched · no | ❌ | ❌ | ✅ | Theme: InstaHelp no help for 3 days (E1), then the other app (R9). Return: same meaning, different word |
+| G09 | R4 · wont_return · no | R4 (2nd: E3) · unknown · yes | ✅ | ❌ | ❌ | Nothing went wrong: AI said yes (“service is very good”, they'd just go local for price) |
+| G10 | E1 · unknown · no | R3 (2nd: E5, E1) · wont_return · no | ❌ | ❌ | ✅ | Theme: the pro asking to come “on a personal basis” is R3. AI had E1 as a second choice |
+| G11 | R8 · returned · yes | R8 · returned · yes | ✅ | ✅ | ✅ |  |
+| G12 | E3 · wont_return · no | R4 (2nd: E3) · unknown · yes | ❌ | ❌ | ❌ | Nothing went wrong: AI said yes for the same reason as G09. Theme: AI had E3 as its second choice |
+| G13 | E4 · wont_return · no | R4 (2nd: E3) · wont_return · no | ❌ | ✅ | ✅ | Theme: E4 (extra charges at home) vs R4 (go local) |
+| G14 | R6 · unknown · yes | R6 · unknown · yes | ✅ | ✅ | ✅ |  |
+| G15 | E7 · unknown · no | E1 (2nd: E2, R3) · unknown · no | ❌ | ✅ | ✅ | Theme: the tech not showing up until 12:45 is E1. AI had E2/R3 as second choices |
+| G16 | R9 · wont_return · no | R9 (2nd: E3, R2) · switched · no | ✅ | ❌ | ✅ | Return: same meaning, different word |
+| G17 | E8 · unknown · yes | R2 · returned · no | ❌ | ❌ | ❌ | Theme: the app swapping the chosen pro is R2 in the codebook. AI said they returned (13 bookings), Ishita said unknown |
+| G18 | R8 · will_return · yes | R8 (2nd: P1) · returned · yes | ✅ | ❌ | ✅ | Return: they already use UC (returned) and will keep doing so (will return). Both are right |
+| G19 | R2 · unknown · no | E3 (2nd: R2) · unknown · no | ❌ | ✅ | ✅ | Theme: rising prices (E3) and won't send the preferred pro (R2). AI had R2 as its second choice |
+| G20 | R7 · unknown · yes | R7 · unknown · yes | ✅ | ✅ | ✅ |  |
+
+See [10-evidence-log.md](10-evidence-log.md) §2 for the scores and what we changed because of them.
