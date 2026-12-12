@@ -1,0 +1,64 @@
+{
+ "provider": "gemini",
+ "model": "gemma-4-31b-it",
+ "summary": {
+  "tool_choice": "1/1"
+ },
+ "cases": [
+  {
+   "id": "T07",
+   "group": "tool_choice",
+   "category": "clear",
+   "turns": [
+    "Lots of cockroaches in the kitchen cabinets for 2 weeks, we have small kids"
+   ],
+   "must_call": [
+    "recommend_service"
+   ],
+   "expect_category": "Pest control",
+   "pass": true,
+   "problems": [],
+   "turns_out": [
+    {
+     "input": "Lots of cockroaches in the kitchen cabinets for 2 weeks, we have small kids",
+     "tools": [
+      {
+       "name": "recommend_service",
+       "input": {
+        "category": "Pest control",
+        "what_to_search": "cockroach control",
+        "why": "Cockroach infestation in kitchen cabinets needs professional treatment, especially with small children at home.",
+        "confidence": "high",
+        "if_not_found": "General pest control"
+       },
+       "blocked": []
+      },
+      {
+       "name": "create_technician_note",
+       "input": {
+        "title": "Cockroach Control in Kitchen",
+        "problem_summary": "Cockroach infestation in the kitchen cabinets.",
+        "symptoms": [
+         "Cockroaches in cabinets"
+        ],
+        "started_when": "2 weeks ago",
+        "already_tried": [],
+        "appliance_details": "Kitchen cabinets",
+        "past_history_from_record": [],
+        "show_the_technician": [
+         "Kitchen cabinets"
+        ],
+        "questions_to_ask": [
+         "What child-safe treatment options are available?"
+        ]
+       },
+       "blocked": []
+      }
+     ],
+     "text": "",
+     "error": null
+    }
+   ]
+  }
+ ]
+}

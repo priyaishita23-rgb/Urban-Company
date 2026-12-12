@@ -1,6 +1,6 @@
 """AI tagging step of the discovery engine.
 
-Reads every collected review/post, sends them to Claude in batches of 25, and
+Reads every collected review/post, sends them to the AI model in batches, and
 gets back structured tags (theme codes, return signal, alternative used,
 "nothing went wrong" flag, category, household, how they found UC, and a short
 supporting quote). Results are appended to data/processed/tags.jsonl, so the
@@ -11,8 +11,9 @@ Usage:
     .venv/bin/python discovery-engine/tag.py --golden     # tag only the 20 golden-set items
     .venv/bin/python discovery-engine/tag.py --limit 100  # small trial run
 
-Model: TAG_MODEL env var (default claude-opus-5-5 at low effort).
-Credentials: ANTHROPIC_API_KEY in .env.
+Model: Gemini Flash free tier when GEMINI_API_KEY is set (GEMINI_MODEL, default gemma-4-31b-it,
+low thinking). Otherwise Claude (TAG_MODEL, default claude-opus-5-5) with ANTHROPIC_API_KEY.
+ENGINE_PROVIDER=gemini|anthropic forces one. Every label records which model made it.
 """
 
 from __future__ import annotations
@@ -27,6 +28,8 @@ from pathlib import Path
 import anthropic
 from dotenv import load_dotenv
 
+import gemini_client
+
 from codebook import (ACQUISITION, ALTERNATIVES, CATEGORIES, CODEBOOK_TEXT, HOUSEHOLDS,
                       RETURN_SIGNALS, THEMES)
 
@@ -37,7 +40,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 load_dotenv(ROOT / ".env")
 
 MODEL = os.getenv("TAG_MODEL", "claude-opus-5-5")
-BATCH = 25
+BATCH = int(os.getenv("TAG_BATCH", "25"))
 MIN_WORDS = 6  # shorter items ("good service") carry no reason; counted but not sent to the model
 SOURCES = ["playstore", "appstore", "reddit", "youtube", "manual"]
 
@@ -102,12 +105,40 @@ def already_tagged(path: Path) -> set[str]:
     return {json.loads(line)["id"] for line in path.open(encoding="utf-8")}
 
 
-def tag_batch(client: anthropic.Anthropic, batch: list[dict]) -> list[dict]:
-    payload = "\n".join(
+def _payload(batch: list[dict]) -> str:
+    return "\n".join(
         json.dumps({"id": it["id"], "source": it["source"], "stars": it.get("rating"),
                     "title": it.get("title"), "text": it["text"][:1500]}, ensure_ascii=False)
         for it in batch
     )
+
+
+def _clean(labels: list[dict], batch: list[dict], model: str) -> list[dict]:
+    """Keep only labels for items we sent, with every field valid (else the item is re-tried later)."""
+    wanted = {it["id"] for it in batch}
+    props = ITEM_SCHEMA["properties"]
+    good = []
+    for lab in labels:
+        if lab.get("id") not in wanted or any(k not in lab for k in ITEM_SCHEMA["required"]):
+            continue
+        if any("enum" in props[k] and lab[k] not in props[k]["enum"] for k in props):
+            continue
+        lab["secondary"] = [t for t in lab["secondary"] if t in THEMES and t != lab["primary"]][:2]
+        lab["alternatives"] = [a for a in lab["alternatives"] if a in ALTERNATIVES] or ["none"]
+        good.append({k: lab[k] for k in props} | {"model": model})
+        wanted.discard(lab["id"])
+    return good
+
+
+def tag_batch_gemini(key: str, batch: list[dict]) -> list[dict]:
+    text, model = gemini_client.generate(key, SYSTEM, f"Label these {len(batch)} items (JSON lines):\n{_payload(batch)}",
+                                         json_schema=SCHEMA, thinking="low")
+    obj, _ = json.JSONDecoder().raw_decode(text.strip())  # ignore anything the model adds after the JSON
+    return _clean(obj["labels"], batch, model)
+
+
+def tag_batch(client: anthropic.Anthropic, batch: list[dict]) -> list[dict]:
+    payload = _payload(batch)
     response = client.beta.messages.create(
         model=MODEL,
         max_tokens=16000,
@@ -122,9 +153,7 @@ def tag_batch(client: anthropic.Anthropic, batch: list[dict]) -> list[dict]:
     if response.stop_reason == "max_tokens":
         raise RuntimeError("output truncated (max_tokens)")
     text = next(b.text for b in response.content if b.type == "text")
-    labels = json.loads(text)["labels"]
-    wanted = {it["id"] for it in batch}
-    return [lab | {"model": response.model} for lab in labels if lab["id"] in wanted]
+    return _clean(json.loads(text)["labels"], batch, response.model)
 
 
 def short_item_label(it: dict) -> dict:
@@ -141,14 +170,17 @@ def main() -> None:
     ap.add_argument("--workers", type=int, default=4)
     args = ap.parse_args()
 
-    if not os.getenv("ANTHROPIC_API_KEY"):
-        sys.exit("ANTHROPIC_API_KEY is empty in .env. Add your Claude API key first.")
+    use_gemini = gemini_client.provider() == "gemini"
+    key = os.getenv("GEMINI_API_KEY" if use_gemini else "ANTHROPIC_API_KEY")
+    if not key:
+        sys.exit("No AI key in .env. Add GEMINI_API_KEY (free) or ANTHROPIC_API_KEY first.")
+    model_label = gemini_client.MODEL if use_gemini else MODEL
 
     items = load_items()
     out_path = OUT / ("golden_ai.jsonl" if args.golden else "tags.jsonl")
     if args.golden:
-        key = json.loads((ROOT / "data" / "interim" / "golden_set_key.json").read_text())
-        ids = {k["id"] for k in key}
+        golden = json.loads((ROOT / "data" / "interim" / "golden_set_key.json").read_text())
+        ids = {k["id"] for k in golden}
         items = [it for it in items if it["id"] in ids]
     done = already_tagged(out_path)
     todo = [it for it in items if it["id"] not in done]
@@ -157,21 +189,25 @@ def main() -> None:
     todo = [it for it in todo if it not in short]
     if args.limit:
         todo = todo[: args.limit]
-    print(f"model={MODEL} | total={len(items)} already={len(done)} short(rule)={len(short)} to_send={len(todo)}")
+    print(f"model={model_label} | total={len(items)} already={len(done)} short(rule)={len(short)} to_send={len(todo)}")
 
     with out_path.open("a", encoding="utf-8") as f:
         for it in short:
             f.write(json.dumps(short_item_label(it), ensure_ascii=False) + "\n")
 
-    client = anthropic.Anthropic()
+    if use_gemini:
+        def run(b): return tag_batch_gemini(key, b)
+    else:
+        client = anthropic.Anthropic()
+        def run(b): return tag_batch(client, b)
     batches = [todo[i:i + BATCH] for i in range(0, len(todo), BATCH)]
     ok = failed = 0
     with ThreadPoolExecutor(max_workers=args.workers) as pool, out_path.open("a", encoding="utf-8") as f:
-        futures = {pool.submit(tag_batch, client, b): b for b in batches}
+        futures = {pool.submit(run, b): b for b in batches}
         for fut in as_completed(futures):
             try:
                 labels = fut.result()
-            except (anthropic.APIStatusError, anthropic.APIConnectionError, RuntimeError, ValueError) as exc:
+            except (anthropic.APIStatusError, anthropic.APIConnectionError, RuntimeError, ValueError, KeyError) as exc:
                 failed += 1
                 print(f"batch failed ({exc.__class__.__name__}: {str(exc)[:120]}); re-run to retry")
                 continue

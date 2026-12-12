@@ -115,7 +115,7 @@ with st.expander("What this prototype can and can't do", expanded=False):
         "*Independent student project. Not made by or affiliated with Urban Company. Service names in the app may differ.*"
     )
 if not brain.api_key():
-    st.info("Setup note: the AI isn't connected yet. Add ANTHROPIC_API_KEY to .env (local) or the app's Secrets (online).")
+    st.info("Setup note: the AI isn't connected yet. Add GEMINI_API_KEY to .env (local) or the app's Secrets (online).")
 
 tab_fix, tab_home = st.tabs(["🔧 Fix something", f"🏠 My Home record ({len(ss.record['entries'])})"])
 
