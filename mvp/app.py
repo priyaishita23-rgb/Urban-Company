@@ -37,7 +37,7 @@ def log(kind: str, **info) -> None:
         ss.events.append({"t": time.strftime("%H:%M:%S"), "event": kind, **info})
 
 
-WAIT_TEXT = "Thinking… the free AI can take up to a minute."
+WAIT_TEXT = "Thinking… usually a few seconds (up to a minute if the free AI is busy)."
 
 
 def limit_reached() -> str | None:
@@ -130,7 +130,7 @@ with st.expander("What this prototype can and can't do", expanded=False):
         "*Independent student project. Not made by or affiliated with Urban Company. Service names in the app may differ.*"
     )
 if not brain.api_key():
-    st.info("Setup note: the AI isn't connected yet. Add GEMINI_API_KEY to .env (local) or the app's Secrets (online).")
+    st.info("Setup note: the AI isn't connected yet. Add GROQ_API_KEY (and GEMINI_API_KEY as a backup) to .env (local) or the app's Secrets (online).")
 
 tab_fix, tab_home = st.tabs(["🔧 Fix something", f"🏠 My Home record ({len(ss.record['entries'])})"])
 
