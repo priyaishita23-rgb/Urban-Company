@@ -57,8 +57,9 @@ def api_key() -> str | None:
 df, summary = load()
 
 st.title("🔎 Why don't Urban Company customers book again?")
-st.caption("An AI discovery engine over public app reviews, Reddit/YouTube conversations and UC's investor "
-           "disclosures. A student research project, not affiliated with Urban Company.")
+st.caption("An AI discovery engine over public app reviews (Play Store and App Store) and UC's investor "
+           "disclosures, cross-checked with a screener survey and 6 interviews. A student research project, "
+           "not affiliated with Urban Company.")
 
 if df is None:
     st.warning("No tagged data yet. Run `discovery-engine/tag.py` then `discovery-engine/analyze.py`.")
@@ -85,7 +86,7 @@ with tab_how:
    UC shareholder letters & earnings calls. No usernames stored. No UC login pages scraped.
 2. **Open pass**: Claude read 370 items and proposed themes, and the researcher edited them into a fixed
    **codebook** of 9 "quiet leaver" mechanisms (R1–R9) and 9 experience problems (E1–E9).
-3. **Tag**: an AI model (Gemini Flash, free tier) labels every item with the codebook (theme, return signal, alternative used,
+3. **Tag**: an AI model (Gemma 4 31B, Google AI Studio free tier) labels every item with the codebook (theme, return signal, alternative used,
    *nothing-went-wrong* flag, category, household, how they found UC) plus a verbatim evidence quote.
 4. **Quantify & correct for bias**: theme shares are reported raw *and* reweighted to the true star mix.
 5. **Rank opportunities**: score = real-mix share × link to not returning × how far a
@@ -104,8 +105,9 @@ with tab_how:
     st.subheader("Bias 2: quiet leavers leave no trace")
     st.markdown("App reviews are written on the day of service, so few describe what customers did "
                 "*the next time* they needed help. The engine therefore flags *nothing went wrong* items "
-                "separately, pulls in Reddit/YouTube threads where people ask who to call, and the findings are "
-                "checked in interviews that deliberately include non-returners.")
+                "separately, and the findings are checked against a screener survey (20 usable answers) and 6 "
+                "interviews that deliberately include people who stopped booking. (Reddit and YouTube were "
+                "planned for this but skipped because of time.)")
 
 # ---------------------------------------------------------------- Themes
 with tab_themes:
@@ -206,7 +208,7 @@ with tab_ask:
                       "under 300 words, plain language.")
             user = f"Question: {question}\n\nItems:\n{context}"
             answer, err = None, None
-            with st.spinner("Reading the evidence…"):
+            with st.spinner("Reading the evidence… the free AI can take up to a minute."):
                 if PROVIDER == "gemini":
                     try:
                         answer, _ = gemini_client.generate(key, system, user, thinking="medium", max_tokens=8000)
