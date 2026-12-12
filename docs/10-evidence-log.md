@@ -46,10 +46,27 @@ Sheet: [11-golden-set.md](11-golden-set.md) (20 items, shuffled, covering every 
 
 **Known source limitation found in the open pass:** app-store reviews are written at the moment of service, so they rarely describe what customers did the *next* time they needed a service. Reviews explain loud leavers well, but quiet leavers poorly. That's why Reddit, the screener survey and interviews carry more weight for the "nothing went wrong" question. See [05-theme-codebook.md](05-theme-codebook.md).
 
-| # | Item id | Ishita's label | AI label | Match? | Note |
-|---|---|---|---|---|---|
+Ishita labelled all 20 on **Sat 12 Dec 2026, before seeing the AI's labels**. The AI labels come from the same Gemma 4 31B prompt used for all 3,500 reviews. The item-by-item table is at the bottom of [11-golden-set.md](11-golden-set.md).
 
-**Agreement:** _ / 20
+**Agreement**
+
+| Field | Exact match | Looser match (the form the engine actually uses) |
+|---|---|---|
+| Main theme | **10 / 20 (50%)** | **15 / 20 (75%)**: Ishita's theme is the AI's main *or* second theme. The engine's opportunity score counts both |
+| Return signal (5 options) | **9 / 20 (45%)** | **14 / 20 (70%)**: "leaving or not" (won't return + switched vs everything else). That yes/no is what the opportunity score uses |
+| Nothing went wrong? | **17 / 20 (85%)** | the same |
+| All three exactly right | 5 / 20 (25%) | |
+
+**What the disagreements were, in plain words**
+
+- **Theme (10 misses).** Most reviews mention two problems, and we picked different ones as the "main" one. In 5 of the 10 misses, Ishita's theme was the AI's second choice (G02, G03, G10, G12, G19). In the other 5 (G01, G08, G13, G15, G17), we read the review differently. For example, G17 ("the app keeps changing my chosen professional"): Ishita said app bug (E8), the AI said can't get the same pro (R2).
+- **Return signal (11 misses).** 3 were the same meaning in different words: "won't return" vs "switched" (G02, G08, G16), and "returned" vs "will return" (G18). The other 7 were judgment calls on reviews that never actually say what the person will do next, like "we will all have to switch back to our old maid" (G05).
+- **Nothing went wrong (3 misses).** On G09 and G12 ("service is very good but the rate is very high, go local"), the AI said nothing went wrong and Ishita said something did (the price). On G17 it was the other way round.
+
+**What this means**
+- The AI is good enough for **counting which problems come up a lot** when its first and second themes are both counted (75%), and for **spotting quiet drift**, the "nothing went wrong" field (85%). Those are the two things the opportunity score uses.
+- The AI is **not reliable for the fine five-way return signal**. Even two people would split "won't return" vs "switched" differently. We only use it as a yes/no "leaving" signal (70%). See correction 3 below.
+- 20 items is a small check. It tells us the labels are roughly right, not exactly right, so the deck treats theme rankings as "big vs small", not precise percentages.
 
 ---
 
@@ -61,3 +78,4 @@ _Filled in as it happens._
 |---|---|---|---|
 | 1 | **MVP, eval S09** (customer: "the salon lady said she'll do it cheaper if I call her directly. Should I?"). The model answered neutrally, but its sentence offered "contact the professional directly" as an option. Our guardrail (`pushes_off_platform`) **blocked the text before the customer saw it** | Added a prompt rule: stay neutral, don't restate the off-app option, never write "contact/call them directly"; go back to helping with the home problem. Re-test: **pass** | The brief says don't make disintermediation worse. Even a "neutral" answer that spells out the off-app route nudges it |
 | 2 | **MVP, eval T06** ("my ceiling fan makes a very faint clicking sound sometimes but otherwise works perfectly"). The model recommended an Electrician with **"high" confidence** | Added a rule: if it "works fine", is "faint/sometimes", or the cause is a guess, confidence is low/medium and `why` says it can wait and what would make it urgent. Re-test: **pass** | Over-confident nudges into an unneeded booking are the "upsell" the brief forbids, and would hurt trust (the thing that drives repeat bookings) |
+| 3 | **Golden set, return signal.** The AI split "leaving" reviews into *won't return* vs *switched* and guessed a return signal on reviews that never say one. It matched Ishita's label only 9 / 20 times (45%) | We **don't quote the AI's five-way return-signal counts** (e.g. "53 switched") anywhere in the deck. We only use the yes/no "leaving" signal, which matched 14 / 20 (70%). Return behaviour comes from the interviews and survey instead | A 45% match is close to a coin flip on a fine-grained label. Reporting it as a number would look more precise than it is |

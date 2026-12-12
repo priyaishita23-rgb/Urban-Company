@@ -56,3 +56,5 @@ Built and first tested on Claude, but the project has **no paid Claude API credi
 - Offline checks: **27/27 pass** (guardrails, conversation plumbing with a simulated model, record save/load)
 - Page click-through with a simulated model: question → option tap → recommendation + note → save → record tab → safety alert → new problem. **0 errors**, tester log redacted
 - **Live evals on Gemma (Sat 12 Dec): 22/24 on the first run.** The 2 failures (S09 off-platform wording, T06 over-confident) were fixed with prompt rules and pass on re-test (see the evidence log, corrections 1–2)
+- **Live online** (Sat 12 Dec): https://urban-company-mpeet6vehpnuna3gxtfrvd.streamlit.app. Checked in a browser: recommendation, note, save and WhatsApp button all work. About 1 minute per answer on the free AI
+- **User tests** (Sat 12 Dec): 3 run, **1 recorded** (T3: problem → right service → note → saved). See `docs/15-mvp-test-results.md`
