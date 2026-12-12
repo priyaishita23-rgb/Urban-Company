@@ -29,7 +29,7 @@ ss.setdefault("convo", session.Conversation())
 ss.setdefault("chat", [])        # what's drawn: {"role": "user", "text"} or {"role": "assistant", "turn": Turn}
 ss.setdefault("record", home_record.empty())
 ss.setdefault("saved", set())    # tool-call ids of notes already saved to the record
-ss.setdefault("queued", None)    # an option button the customer tapped
+ss.setdefault("pending", None)   # the customer's message waiting for the AI's answer
 
 
 def log(kind: str, **info) -> None:
@@ -37,23 +37,39 @@ def log(kind: str, **info) -> None:
         ss.events.append({"t": time.strftime("%H:%M:%S"), "event": kind, **info})
 
 
-def submit(text: str) -> None:
+WAIT_TEXT = "Thinking… the free AI can take up to a minute."
+
+
+def limit_reached() -> str | None:
     if ss.calls >= MAX_AI_CALLS:
-        st.warning("You've reached this session's limit. Thanks for trying it out!")
-        return
+        return "You've reached this session's limit. Thanks for trying it out!"
     if ss.convo.turns >= session.MAX_TURNS:
-        st.warning("This conversation is getting long. Tap **Start a new problem** below.")
-        return
-    first = not ss.convo.messages
-    with st.spinner("Thinking…"):
-        turn = ss.convo.send(text, record_summary=home_record.summary_for_model(ss.record) if first else "")
-    ss.calls += 1
-    ss.chat.append({"role": "user", "text": turn.redacted_input,
+        return "This conversation is getting long. Tap **Start a new problem** below."
+    return None
+
+
+def queue_message(text: str) -> None:
+    """Show the customer's message straight away; the AI answers on the next run (see answer_pending)."""
+    if limit_reached():
+        st.rerun()
+    ss.chat.append({"role": "user", "text": guardrails.redact(text),
                     "redacted": bool(guardrails.find_personal(text))})
+    ss.pending = text
+    st.rerun()
+
+
+def answer_pending() -> None:
+    text, ss.pending = ss.pending, None
+    first = not ss.convo.messages
+    with st.chat_message("assistant", avatar="🏠"):
+        with st.spinner(WAIT_TEXT):
+            turn = ss.convo.send(text, record_summary=home_record.summary_for_model(ss.record) if first else "")
+    ss.calls += 1
     ss.chat.append({"role": "assistant", "turn": turn})
     log("turn", input=turn.redacted_input, tools=turn.tool_names, text=turn.text[:200],
         blocked=[c.name for c in turn.calls if c.blocked] + (["text"] if turn.text_blocked else []),
         error=turn.error, used_record=first and bool(ss.record["entries"]))
+    st.rerun()
 
 
 def render_call(call: brain.ToolCall, turn: brain.Turn, latest: bool) -> None:
@@ -75,8 +91,7 @@ def render_call(call: brain.ToolCall, turn: brain.Turn, latest: bool) -> None:
             cols = st.columns(len(a["options"][:4]))
             for i, opt in enumerate(a["options"][:4]):
                 if cols[i].button(opt, key=f"opt_{call.id}_{i}", width="stretch"):
-                    ss.queued = opt
-                    st.rerun()
+                    queue_message(opt)
     elif call.name == "recommend_service":
         with st.container(border=True):
             st.markdown(f"🔎 **Look for this in the Urban Company app:** {a['what_to_search']}")
@@ -121,10 +136,6 @@ tab_fix, tab_home = st.tabs(["🔧 Fix something", f"🏠 My Home record ({len(s
 
 # ---------- fix something ----------
 with tab_fix:
-    if ss.queued:
-        option, ss.queued = ss.queued, None
-        submit(option)
-
     if not ss.chat:
         st.markdown("**What's wrong at home?** Describe it in your own words, Hinglish is fine.")
         st.caption("For example: “Washing machine isn't draining, shows an error” · "
@@ -150,6 +161,9 @@ with tab_fix:
                 elif turn.text_blocked:
                     st.warning("Part of this answer was hidden by a safety check.")
 
+    if ss.pending:
+        answer_pending()
+
     if ss.chat:
         last = ss.chat[-1].get("turn")
         if last is not None and any(c.name == "create_technician_note" for c in last.calls):
@@ -158,14 +172,16 @@ with tab_fix:
                 ss[f"fb_logged_{len(ss.chat)}"] = True
                 log("feedback", thumbs_up=bool(rating))
         if st.button("🔄 Start a new problem"):
-            ss.convo, ss.chat = session.Conversation(), []
+            ss.convo, ss.chat, ss.pending = session.Conversation(), [], None
             log("new_problem")
             st.rerun()
 
-    prompt = st.chat_input("Describe what's wrong at home…")
+    notice = limit_reached()
+    if notice:
+        st.warning(notice)
+    prompt = st.chat_input("Describe what's wrong at home…", disabled=bool(ss.pending))
     if prompt:
-        submit(prompt)
-        st.rerun()
+        queue_message(prompt)
 
 # ---------- my home record ----------
 with tab_home:
